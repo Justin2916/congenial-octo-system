@@ -386,6 +386,15 @@ Other details:
   `orig_render.c`), and `room_cx/cy` put the sick symbol beside them. Checked with all 42 critter art entries.
   `More.pad1` bit 5: set the first time `sim_tick` runs on a save, which then clears the snack count once (an older
   save could hold a count built up under the old rule).
+- **v8.3i (stage 1 of the new-items batch):** the wall picture is a new painting, "Starfall Meadow at dusk"
+  (`gen/picture.py` paints it in code, 23 colours plus the house's window, which stays lit in `PIC_PAL_NIGHT`), in a
+  smaller frame (`gen/bgfx.py` `FR_*`: x 168-201, y 30-57, on a short cord; ext.c draws the 30x24 picture at 170,32),
+  so nothing under it touches it (the tallest pieces start at y 63). The **bed** is bigger (`gen/decor.py` `BED`, x
+  10-79, y 80-121, drawn at that size); the stand's second spot moved to x 82 (`STAND_X` {37, 82}), the middle-left
+  room poop to (101,114), the toy box at the bed's foot to y 131, and it sleeps on it at 52 px (`BED_FEET` 110). The
+  **yard tree**: the trunk is shaded round (`BARK`, by each row's edges `_TROW`) and a branch hangs out over the yard
+  (in the yard picture; sky pixels are locked to the clock, so a branch pixel takes a trunk index first). The swing
+  only adds its rope knots now (its own branch is gone).
 - **New good-side secret rules** (grown-up only, counted while `grown_now()`, reset by `secret_counts_reset()` when its
   grown-up days start): Sunpuff = an Oakhart in the yard with `PET_CLOCK` < 150 on 3 days (`Dex.yard`, the day marker
   in `Life.pad`; "BASKS IN THE MORNING SUN!"); Glimmer = a Dunerose with 8 fireflies in the lantern in one night

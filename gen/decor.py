@@ -79,20 +79,21 @@ def _floor_trap(c, y0, y1, xa0, xa1, xb0, xb1, m, tone_at):
         for x in range(x0, x1+1): tp(c, x, y, m, tone_at(x, y))
 @item('BED', {'wood': WOOD, 'mat': ramp((246, 238, 222)), 'quilt': ramp((236, 120, 140)), 'q2': ramp((250, 196, 120)), 'pil': ramp((250, 250, 250))})
 def BED(c):
-    bevel(c, 22, 88, 46, 14, 'wood', 2, r=4)                    # headboard, below the sill (the jar's window stays clear)
-    rect(c, 26, 91, 38, 1, 'wood', 1)
-    _floor_trap(c, 101, 109, 24, 65, 21, 68, 'quilt', lambda x, y: 2 if ((x//6)+(y > 104)) % 2 else 1)   # the quilt
-    _floor_trap(c, 99, 101, 26, 63, 25, 64, 'mat', lambda x, y: 1)                                   # the turned-down sheet
-    c.ellipse(36, 99, 7, 2.6, 'pil'); c.ellipse(54, 99, 7, 2.6, 'pil')                                # two pillows
-    bevel(c, 20, 110, 50, 4, 'mat', 2)                          # the mattress's front
-    bevel(c, 19, 113, 52, 3, 'wood', 2)                         # the frame
-    rect(c, 20, 116, 3, 2, 'wood', 3); rect(c, 67, 116, 3, 2, 'wood', 3)
-    grain(c, 19, 88, 52, 30, 'wood', 1)
+    # v8.3i: bigger, about the window's width (x 10-79): drawn at this size so its pixels stay crisp
+    bevel(c, 14, 80, 62, 17, 'wood', 2, r=5)                    # headboard (it covers the bottom of the window a little)
+    rect(c, 19, 84, 52, 1, 'wood', 1); rect(c, 19, 93, 52, 1, 'wood', 3)
+    _floor_trap(c, 99, 111, 17, 73, 13, 77, 'quilt', lambda x, y: 2 if ((x//7)+(y > 105)) % 2 else 1)   # the quilt
+    _floor_trap(c, 96, 99, 19, 71, 18, 72, 'mat', lambda x, y: 1)                                     # the turned-down sheet
+    c.ellipse(32, 96, 9, 3.2, 'pil'); c.ellipse(58, 96, 9, 3.2, 'pil')                                # two pillows
+    bevel(c, 11, 112, 68, 5, 'mat', 2)                          # the mattress's front
+    bevel(c, 10, 116, 70, 4, 'wood', 2)                         # the frame
+    rect(c, 11, 120, 4, 2, 'wood', 3); rect(c, 75, 120, 4, 2, 'wood', 3)
+    grain(c, 10, 80, 70, 42, 'wood', 1)
 
 # v8.3: the firefly jar's stand (it comes with the first firefly caught): in the middle under the window when nothing
 # stands on the left, or just right of what does (the bed or another left piece). Not a decor piece: ext.c draws it
 # in the room's own colours (STAND_PIX), so it needs no palette band.
-STAND_X = (37, 73)                                   # its left edge: under the window / right of the left piece
+STAND_X = (37, 82)                                   # its left edge: under the window / right of the left piece (v8.3i: the bigger bed)
 STAND_RAMPS = {'wood': WOOD, 'mat': ramp((246, 238, 222))}
 def stand(X):
     def f(c):
@@ -407,11 +408,13 @@ def DISCO(c):
 def PLANE(c): vline(c, 101, 28, 31, OUTLINE)
 
 # ================================================================== slot 4: yard, left
-@item('SWING', {'bark': ramp((150, 100, 70)), 'leaf': ramp((90, 170, 80))})
+@item('SWING', {'rope': ramp((214, 190, 140)), 'bark': ramp((150, 100, 70))})
 def SWING(c):
-    bevel(c, 28, 59, 37, 4, 'bark', 2, r=1)
-    grain(c, 28, 59, 37, 4, 'bark', 5, 0.25, 3)
-    for (x, y) in ((63, 58), (66, 56), (61, 56)): c.ellipse(x, y, 2.4, 1.6, 'leaf')
+    # v8.3i: the tree has its own branch now (gen/bgfx.py); the swing only adds the ropes' knots round it (ext.c
+    # draws the ropes and the seat at x 36 and 56, from y 63)
+    for x in (36, 56):
+        for y in (61, 62): tp(c, x, y, 'rope', 1 if y == 61 else 2); tp(c, x+1, y, 'rope', 2)
+        tp(c, x, 63, 'rope', 3)
 @item('SANDBOX', {'wood': WOOD, 'sand': ramp((240, 214, 150)), 'pail': ramp((236, 80, 90)), 'flag': ramp((236, 80, 90))})
 def SANDBOX(c):
     for yy in range(115, 127):
@@ -590,7 +593,7 @@ def render(name):
     if name == 'BEDTOY':                              # the bed with the toy box at its foot (half size), one palette
         c, ramps = placed_canvas('BED'); t, tr = D['TOYBOX'][1], None
         tc = SC(); D['TOYBOX'][0](tc); x0, y0, x1, y1 = _bbox(tc); w = x1-x0+1; h = y1-y0+1
-        W = round(w*0.5); H = round(h*0.5); nx = 45-W//2; ny = 125-H+1; off = c.part + 1
+        W = round(w*0.5); H = round(h*0.5); nx = 45-W//2; ny = 131-H+1; off = c.part + 1   # (v8.3i: in front of the bigger bed)
         for y in range(H):
             for x in range(W):
                 sx = x0+min(w-1, int((x+0.5)/0.5)); sy = y0+min(h-1, int((y+0.5)/0.5))

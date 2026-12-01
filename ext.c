@@ -1736,7 +1736,7 @@ static void yard_poops(void){   // back (y 104), middle right (116), middle left
 // v8.3: the room's poops are ours too, in 2.5D like the yard's: front by the rug's edge, two in the middle, a small
 // one at the back of the floor (it starts at y 101). Every indoor floor piece covers x 3-50 or x 192-240 (mapped by
 // placing each one), the bed x 19-71 and the jar's stand at most x 88, so these spots never overlap them. Drawn into the background: the critter stands in front.
-static const u8 RP_X[4]={116,160,92,136}, RP_Y[4]={131,117,113,108}, RP_SZ[4]={0,1,1,2};
+static const u8 RP_X[4]={116,160,101,136}, RP_Y[4]={131,117,114,108}, RP_SZ[4]={0,1,1,2};
 static void room_poops(void){ poops_at(PET[P_POOP], RP_X, RP_Y, RP_SZ); }
 static void garden_draw(int glow);
 static void draw_outside_extras(void){
@@ -1895,7 +1895,7 @@ static void draw_decor(int anim){
         if(((G.sky_t>>3)&7)!=0) disc(101,46,3,C_GOLD); else disc(101,46,2,C_PALEYEL);
         break;
       case IT_SWING: {
-        if(!anim){ fill(30,60,34,3,C_WOOD_DK); fill(30,59,34,1,C_OUTLINE); break; }
+        if(!anim) break;   // (v8.3i: the branch is part of the yard picture now)
         static const s8 SW[16]={0,1,2,3,4,3,2,1,0,-1,-2,-3,-4,-3,-2,-1};
         int d=SW[(G.sky_t>>2)&15];
         { int acc=0, off=0, ad= d<0? -d : d, st= d<0? -1 : 1;
@@ -4577,13 +4577,13 @@ static void clean_wave(void){ static const u8 C[5]={C_SKY,C_WHITE,C_PALEBLUE,C_W
 // beanbag, from its 64 px room art), its feet on the mattress or the cushion. The Zs (the original's) and the sick symbol
 // follow it. The jar's stand is always to the right of the piece (STAND_X), so it never covers the jar.
 #define BED_CX 45
-#define BED_FEET 106
+#define BED_FEET 110
 #define BEAN_CX 42
 #define BEAN_FEET 110
 static int sleep_on_bed(int f,int x,int y,int sc){
   if(!PET[P_ASLEEP] || G.outside || sc!=4) return 0;
   int it=deco_get(0), D, cx, feet;
-  if(it==IT_BED){ D=48; cx=BED_CX; feet=BED_FEET; } else if(it==IT_BEANBAG){ D=42; cx=BEAN_CX; feet=BEAN_FEET; } else return 0;
+  if(it==IT_BED){ D=52; cx=BED_CX; feet=BED_FEET; } else if(it==IT_BEANBAG){ D=42; cx=BEAN_CX; feet=BEAN_FEET; } else return 0;
   int bx=cx-D/2, by=feet-D;
   G.prev_cx=x; G.walk_t=0;
   G.room_cx=bx-14; G.room_cy=by+2;            // (the sick symbol sits at room_cx+38, room_cy-20: left of the Zs, as usual)
@@ -4631,7 +4631,7 @@ static void build_bg(int want){
     garden_still();   // v8.1: the flowers first, so the decor (nearer the front) is drawn over them
     u8 o=G.outside; G.outside=1; draw_decor(0); G.outside=o; DRAW_TARGET=sv; }
   else { O_DMACOPY(YARD_BG, BGX_ROOM); G.bgx_yard=0; u16 *sv=DRAW_TARGET; DRAW_TARGET=(u16*)YARD_BG;   // same picture day and night: the palette darkens it
-    { int base=C_PIC; const u8 *q=PIC_PIX; for(int y=0;y<PIC_H;y++) for(int x=0;x<PIC_W;x++) pset(169+x,35+y,base+*q++); }   // the wall picture (v8.3: 12 px left)
+    { int base=C_PIC; const u8 *q=PIC_PIX; for(int y=0;y<PIC_H;y++) for(int x=0;x<PIC_W;x++) pset(170+x,32+y,base+*q++); }   // the wall picture (v8.3i: in its new, smaller frame at 168,30)
     G.st_baked=(u8)(stand_on()? stand_spot()+1 : 0);
     if(G.st_baked){ int h=STAND_N/2, a=(G.st_baked-1)*h; for(int i=a;i<a+h;i++) pset(STAND_PIX[i][0],STAND_PIX[i][1],STAND_PIX[i][2]); }   // v8.3: the jar's stand
     u8 o=G.outside; G.outside=0; draw_decor(0); G.outside=o;

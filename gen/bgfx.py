@@ -18,7 +18,14 @@ _pf=[(x,y) for y in range(28,100) for x in range(150,240) if ROOM[y*W+x] in (35,
 _x0=min(p[0] for p in _pf); _x1=max(p[0] for p in _pf); _py0=min(p[1] for p in _pf); _y1=max(p[1] for p in _pf)
 _box={(x,y):ROOM[y*W+x] for y in range(_py0,_y1+1) for x in range(_x0,_x1+1)}   # the frame and all that's inside it
 for (x,y) in _box: ROOM[y*W+x]=ROOM[(_py0-3)*W+x]          # the wall behind it (its stripes run straight down)
-for (x,y),v in _box.items(): ROOM[(y-PIC_UP)*W+x+PIC_DX]=v
+# v8.3i: a new, smaller frame for the painting (gen/picture.py), hung a little higher so nothing under it touches it:
+# x 168-201, y 30-57, 2 px of wood round the 30x24 painting (ext.c draws it at 170,32), on a short cord from the top
+FR_X0, FR_Y0, FR_W, FR_H = 168, 30, 34, 28
+for y in range(FR_Y0, FR_Y0+FR_H):
+    for x in range(FR_X0, FR_X0+FR_W):
+        edge = x in (FR_X0, FR_X0+FR_W-1) or y in (FR_Y0, FR_Y0+FR_H-1)
+        ROOM[y*W+x] = 6 if edge else 35
+for y in range(28, FR_Y0): ROOM[y*W+FR_X0+FR_W//2] = 6
 EXTRA0, EXTRA_N = 144, 112
 LOCKED=set(range(80,144))|{9}            # sky/clouds/sun/moon, wall picture, bar colour handled separately
 def clamp(c): return tuple(max(0,min(255,int(round(v)))) for v in c)
@@ -114,7 +121,7 @@ for x in range(fx0,fx1+1):
     for y in (fy1+1,fy1+2):
         if R.idx(x,y) in WALLS: R.set(x,y,lambda c,n,y=y: dk(c,0.28 if y==fy1+1 else 0.14))
 # picture frame: bevel + shadow
-pf=[(x,y) for y in range(28,100) for x in range(150,240) if ROOM[y*W+x] in (35,6)]
+pf=[(x,y) for y in range(FR_Y0,FR_Y0+FR_H) for x in range(FR_X0,FR_X0+FR_W) if ROOM[y*W+x] in (35,6)]
 px0=min(p[0] for p in pf); px1=max(p[0] for p in pf); py0=min(p[1] for p in pf); py1=max(p[1] for p in pf)
 for (x,y) in pf:
     if x<=px0+1 or y<=py0+1: R.set(x,y,lambda c,n: lt(c,0.30))
@@ -175,15 +182,21 @@ for _y in range(98,102):      # the root flare
     for _x in range(4,36):
         if YD[_y*W+_x]==6: TRUNK[_y*W+_x]=1
 _BD=((96,64,44),(56,42,48)); _BM=((78,52,38),(46,35,42)); _BK=((58,38,30),(34,27,34)); _BL=((118,82,56),(68,54,58))
+_BH=((140,100,70),(80,64,66))
+_TROW={}                                               # each trunk row's left and right edge (for the round shading)
+for _y in range(56,102):
+    _xs=[_x for _x in range(0,50) if TRUNK[_y*W+_x]]
+    if _xs: _TROW[_y]=(min(_xs),max(_xs))
 def BARK(x,y):
-    """day and night colours for a trunk pixel: a lit left edge, a shaded right edge, darker grooves"""
+    """v8.3i: the trunk shaded as a cylinder lit from the left (a bright band a third of the way across, dark edges),
+    with wavy bark grooves; day and night colours"""
     import random as _r; h=_r.Random(x*977+y*131).random()
-    left= not TRUNK[y*W+x-1]; right= not TRUNK[y*W+x+1]
-    if y>=98: c=_BM if (x+y)%3 else _BK               # roots: a little grain
-    elif left: c=_BL                                   # lit left edge
-    elif right: c=_BK                                  # shaded right edge
-    else: c=_BD if h>0.10 else _BM                     # one even bark colour, with a few flecks
-    return c
+    if y>=98: return _BM if (x+y)%3 else _BK               # roots: a little grain
+    l,r=_TROW.get(y,(x,x)); t=(x-l)/max(1,r-l)
+    band = 0 if t<0.08 else 1 if t<0.2 else 3 if t<0.42 else 2 if t<0.5 else 1 if t<0.72 else 4 if t<0.9 else 0
+    if abs(math.sin((x+2.5*math.sin(y/4.0))*0.8))<0.18: band=max(0,band-1)   # a groove
+    elif h<0.06: band=max(0,band-1)
+    return (_BK,_BM,_BD,_BH,_BM if t>0.85 else _BD)[band] if band!=3 else (_BH if t>0.25 else _BL)
 def yard(base,night):
     P=Pic(base)
     GR = (66,67) if night else (21,64)            # grass, tufts
@@ -261,6 +274,25 @@ def yard(base,night):
                     if (y>56 or x>32) : c=dk(c,0.18 if (x+y)&1 else 0.10)
                     return lt(c,0.18 if not night else 0.08) if rr<0.06 else c
                 P.set(x,y,f)
+    # v8.3i: a branch that hangs out over the yard (the swing's ropes hang from it), thick by the trunk, with leaves
+    pts=[(30,60),(42,59),(54,60),(64,61),(72,63),(77,66)]
+    for i in range(len(pts)-1):
+        (x0,y0),(x1,y1)=pts[i],pts[i+1]
+        for k in range(16):
+            t=k/15; x=x0+(x1-x0)*t; y=y0+(y1-y0)*t; th=5.0-i*0.8
+            for o in range(int(-th/2),int(th/2)+1):
+                xx,yy=int(round(x)),int(round(y+o))
+                if xx<47 and yy<72 and at(xx,yy) in CAN: continue        # it comes out from inside the canopy
+                c= _BH if o<=-2 else _BL if o<0 else _BK if o>=2 else _BM if o>0 else _BD
+                P.b[yy*W+xx]=TR[0]; P.put(xx,yy,*c)        # (sky pixels are locked to the clock: take it out of the sky first)
+    def leaf(x,y,r):
+        for yy in range(int(y-r),int(y+r)+1):
+            for xx in range(int(x-r),int(x+r)+1):
+                if (xx-x)**2+(yy-y)**2<=r*r: P.b[yy*W+xx]=CAN[1] if yy<y else CAN[0]; P.day[yy*W+xx]=None; P.night[yy*W+xx]=None
+    for (x,y,r) in ((78,64,3.2),(73,61,2.6),(61,58,2.4),(49,57,2.4)): leaf(x,y,r)
+    for (x,y0,L) in ((76,67,7),(80,67,5),(69,64,4)):                     # a few hanging leafy strands
+        for k in range(L):
+            i=(y0+k)*W+x+(k//3)%2; P.b[i]=CAN[0] if k%2 else CAN[1]; P.day[i]=None; P.night[i]=None
     # house: siding shade, under-roof shadow, roof edges, bevelled door, knob glint
     for y in range(28,132):
         for x in range(212,240):
