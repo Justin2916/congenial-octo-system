@@ -273,6 +273,23 @@ Now and then, as your critter wanders past a piece of decor, it uses it and you 
 | Clock | 40 | Shows the time of day. |
 | Mobile (ceiling) | 40 | Stars that spin. |
 | Plane (ceiling) | 50 | A little plane on a string. |
+| Canopy bed | 60 | A grand bed with a canopy and drapes. It sleeps on it, and wakes up happy +1 every day. |
+| Hammock | 50 | A stripy hammock on a stand. It rocks itself to sleep in it, and wakes up happy +1 every day. |
+| Record player | 60 | An old wind-up gramophone. Notes float up while your critter plays it. |
+| Dollhouse | 65 | A little pink house. Its windows glow at night. |
+| Star chart (wall) | 45 | The night sky in a frame; its stars twinkle. |
+| Dreamcatcher (wall) | 40 | A hoop of web and feathers. |
+| String lights (ceiling) | 45 | Coloured bulbs that glow in turn, like a wave. |
+| Wind chimes (ceiling) | 40 | Silver tubes that tinkle. |
+| Terrarium (corner) | 55 | A tiny garden under glass. |
+| Sakura bonsai (corner) | 50 | A little cherry tree in blossom; petals drift down. |
+| Seesaw (yard) | 55 | Up and down, by the tree. |
+| Kiddie pool (yard) | 60 | A puffy striped pool with a rubber duck. |
+| Birdhouse (yard) | 50 | A bluebird moves in and hops in and out. |
+| Garden gnome (yard) | 45 | A jolly gnome whose lantern glows at night. |
+| Spinning top (yard toy) | 30 | It spins and spins, then wobbles over. |
+| Balloon (yard toy) | 30 | Tied to the fence, it bobs in the breeze. |
+| Jack-in-the-box (yard toy) | 35 | Pop! |
 
 ## Minigames
 

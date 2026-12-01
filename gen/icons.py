@@ -179,11 +179,14 @@ def downscale(img, f):
         out.append(row)
     return out
 
-TOYMAP = {'BALL': ('BALL', 0, 2), 'KITE': ('KITE', 0, 1), 'FRISBEE': ('FRISBEE', 0, 2), 'SPRINKLER': ('SPRINKLER', 0, 2), 'PINWHEEL': ('PINWHEEL', 0, 2)}
+TOYMAP = {'BALL': ('BALL', 0, 2), 'KITE': ('KITE', 0, 1), 'FRISBEE': ('FRISBEE', 0, 2), 'SPRINKLER': ('SPRINKLER', 0, 2), 'PINWHEEL': ('PINWHEEL', 0, 2),
+          'TOP': ('TOP', 0, 2), 'BALLOON': ('BALLOON', 0, 1), 'JACK': ('JACK', 2, 1)}
 ITEM_ORDER = ['APPLE', 'FISH', 'CAKE', 'CANDY', 'SALAD', 'PIZZA', 'MILK', 'COOKIE', 'VITAMIN', 'SOAP', 'GIFT', 'BALL', 'KITE', 'BUBBLES',
               'BED', 'FISHBOWL', 'PLANT1', 'RADIO', 'CLOCK', 'BOOKSHELF', 'TOYBOX', 'TV', 'PORTRAIT', 'MOBILE', 'LANTERN',
               'SWING', 'SANDBOX', 'BIRDBATH', 'GARDEN', 'FRISBEE', 'SPRINKLER', 'PINWHEEL',
-              'BEANBAG', 'PIANO', 'ARCADE', 'FIREPLACE', 'MIRROR', 'GUITAR', 'DISCO', 'PLANE', 'TRAMPOLINE', 'SLIDE', 'POND', 'FLOWERS']
+              'BEANBAG', 'PIANO', 'ARCADE', 'FIREPLACE', 'MIRROR', 'GUITAR', 'DISCO', 'PLANE', 'TRAMPOLINE', 'SLIDE', 'POND', 'FLOWERS',
+              'CANOPY', 'HAMMOCK', 'RECORD', 'DOLLHOUSE', 'STARCHART', 'DREAM', 'LIGHTS', 'CHIMES', 'TERRARIUM', 'SAKURA',
+              'SEESAW', 'KPOOL', 'BIRDHOUSE', 'GNOME', 'TOP', 'BALLOON', 'JACK']   # (v8.3j: the new items, in ext.c's order)
 STANDS = ('TV', 'RADIO', 'FISHBOWL')
 def icon(name, MAX=32):
     if name in F: return crop(render_food(name, 32))

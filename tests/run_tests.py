@@ -23,7 +23,7 @@ BASE11 = f'{CK}/tests/baseline_v8p6c1.gba'   # the last version-11 ROM (phase 6,
 BASE12 = f'{CK}/tests/baseline_v8p6c2.gba'   # the version-12 ROM (phase 6, chunk 2)
 BASE13 = f'{CK}/tests/baseline_v8final.gba'   # the v8 release (save version 13)
 BASE14 = f'{CK}/tests/baseline_v81b2.gba'     # v8.1 B1 (save version 14)
-CUR_VER = 15
+CUR_VER = 16
 SAVE_AT = (0x1000, 0x2000)                    # v12: the save's two copies
 def save_ver(d): return max(d[a + 4] if d[a:a + 4] == b'CKS8' else 0 for a in SAVE_AT)
 SAVES = f'{CK}/tests/saves'
@@ -46,7 +46,7 @@ def offsets():
               'obj': 'State,obj', 'st_seq': 'State,st_seq', 'tune': 'State,tune', 'rating': 'State,rating', 'pk_w': 'State,pk_w',
               'keep': 'State,keep', 'k_un0': 'Keep,un0', 'k_un1': 'Keep,un1', 'k_best': 'Keep,best', 'k_ok': 'Keep,ok',
               'd_unlock': 'Deco,unlock_lvl', 'names': 'State,names', 'nm': 'State,nm', 'want_name': 'State,want_name', 'nm_x': 'State,nm_x', 'd_owned': 'Deco,owned', 'd_pad': 'Deco,pad', 'e_toys': 'Ext,toys', 'e_atoy': 'Ext,active_toy', 'd_vit': 'Deco,vit_day',
-              'jr': 'State,jr', 'jtab': 'State,jtab', 'jstar': 'State,jstar', 'jcare': 'State,jcare', 'j_s': 'Journal,s', 'j_coins': 'Journal,coins', 'j_games': 'Journal,games', 'so_pend': 'State,sendoff_pending', 'retired': 'Life,retired', 'l_pad': 'Life,pad', 'more': 'State,more', 'm_rn': 'More,rn', 'm_rmiss': 'More,rmiss', 'jitem': 'State,jitem', 'm_found0': 'More,found0', 'm_found_ok': 'More,found_ok', 'm_wishes': 'More,wishes', 'wish_t': 'State,wish_t', 'wish_cd': 'State,wish_cd', 'm_spare': 'More,spare', 'e_inv': 'Ext,inv', 'dex_cur': 'State,dex_cur', 'stock': 'State,stock', 'st_cur': 'State,st_cur', 'st_page': 'State,st_page', 'm_stories': 'More,stories', 'st_pad': 'State,st_pad', 'rng': 'State,rng', 'gdn': 'State,gdn', 'gcur': 'State,gcur', 'g_found': 'Garden,found', 'g_seeds': 'Garden,seeds', 'g_vis_n': 'Garden,vis_n', 'g_vis': 'Garden,vis', 'g_vis_day': 'Garden,vis_day', 'g_spare': 'Garden,spare', 'e_day': 'Ext,day', 'gpad': 'State,gpad', 'gdetail': 'State,gdetail', 'bg_state': 'State,bg_state', 'weak_warned': 'State,weak_warned', 'outside': 'State,outside', 'gpad2': 'State,gpad2', 'dex_from': 'State,dex_from', 'gmsg': 'State,gmsg', 'ex_yard': 'State,ex_yard', 'jt_first': 'State,jt_first', 'fly': 'State,fly', 'fly_t': 'State,fly_t', 'fly_kinds': 'State,fly_kinds', 'fly_night': 'State,fly_night', 'fly_rel': 'State,fly_rel', 'fly_n': 'State,fly_n', 'fly_state': 'State,fly_state', 'fly_card': 'State,fly_card', 'jx': 'State,jx', 'jy': 'State,jy', 'jfly': 'State,jfly', 'f_x': 'Fly,x', 'f_y': 'Fly,y', 'f_k': 'Fly,k', 'f_t': 'Fly,t', 'f_live': 'Fly,live', 'spr_n': 'State,spr_n', 'spr_live': 'State,spr_live', 'spr_win': 'State,spr_win', 'win': 'State,win', 'm_pad0': 'More,pad0', 'm_pad1': 'More,pad1', 'gwater': 'State,gwater', 'e_adult': 'Ext,adult_day', 'gcur': 'State,gcur', 'gone_t': 'State,gone_t', 'jrec': 'State,jrec', 'sky_t': 'State,sky_t', 'spr_shown': 'State,spr_shown', 'room_cx': 'State,room_cx', 'room_cy': 'State,room_cy', 'ex_first': 'State,ex_first', 'cur': 'State,cur', 'jar_t': 'State,jar_t', 'jar_back': 'State,jar_back', 'st_baked': 'State,st_baked', 'gclean': 'State,gclean', 'gt': 'State,gt', 'zz_dx': 'State,zz_dx'}
+              'jr': 'State,jr', 'jtab': 'State,jtab', 'jstar': 'State,jstar', 'jcare': 'State,jcare', 'j_s': 'Journal,s', 'j_coins': 'Journal,coins', 'j_games': 'Journal,games', 'so_pend': 'State,sendoff_pending', 'retired': 'Life,retired', 'l_pad': 'Life,pad', 'more': 'State,more', 'm_rn': 'More,rn', 'm_rmiss': 'More,rmiss', 'jitem': 'State,jitem', 'm_found0': 'More,found0', 'm_found_ok': 'More,found_ok', 'm_wishes': 'More,wishes', 'wish_t': 'State,wish_t', 'wish_cd': 'State,wish_cd', 'm_spare': 'More,spare', 'e_inv': 'Ext,inv', 'dex_cur': 'State,dex_cur', 'stock': 'State,stock', 'st_cur': 'State,st_cur', 'st_page': 'State,st_page', 'm_stories': 'More,stories', 'st_pad': 'State,st_pad', 'rng': 'State,rng', 'gdn': 'State,gdn', 'gcur': 'State,gcur', 'g_found': 'Garden,found', 'g_seeds': 'Garden,seeds', 'g_vis_n': 'Garden,vis_n', 'g_vis': 'Garden,vis', 'g_vis_day': 'Garden,vis_day', 'g_spare': 'Garden,spare', 'e_day': 'Ext,day', 'gpad': 'State,gpad', 'gdetail': 'State,gdetail', 'bg_state': 'State,bg_state', 'weak_warned': 'State,weak_warned', 'outside': 'State,outside', 'gpad2': 'State,gpad2', 'dex_from': 'State,dex_from', 'gmsg': 'State,gmsg', 'ex_yard': 'State,ex_yard', 'jt_first': 'State,jt_first', 'fly': 'State,fly', 'fly_t': 'State,fly_t', 'fly_kinds': 'State,fly_kinds', 'fly_night': 'State,fly_night', 'fly_rel': 'State,fly_rel', 'fly_n': 'State,fly_n', 'fly_state': 'State,fly_state', 'fly_card': 'State,fly_card', 'jx': 'State,jx', 'jy': 'State,jy', 'jfly': 'State,jfly', 'f_x': 'Fly,x', 'f_y': 'Fly,y', 'f_k': 'Fly,k', 'f_t': 'Fly,t', 'f_live': 'Fly,live', 'spr_n': 'State,spr_n', 'spr_live': 'State,spr_live', 'spr_win': 'State,spr_win', 'win': 'State,win', 'm_pad0': 'More,pad0', 'm_pad1': 'More,pad1', 'gwater': 'State,gwater', 'e_adult': 'Ext,adult_day', 'gcur': 'State,gcur', 'gone_t': 'State,gone_t', 'jrec': 'State,jrec', 'sky_t': 'State,sky_t', 'spr_shown': 'State,spr_shown', 'room_cx': 'State,room_cx', 'room_cy': 'State,room_cy', 'ex_first': 'State,ex_first', 'cur': 'State,cur', 'jar_t': 'State,jar_t', 'jar_back': 'State,jar_back', 'st_baked': 'State,st_baked', 'gclean': 'State,gclean', 'gt': 'State,gt', 'zz_dx': 'State,zz_dx', 'ext2': 'State,ext2', 'x2_owned': 'Ext2,owned_hi', 'x2_keep': 'Ext2,keep_hi', 'x2_toys': 'Ext2,toys_hi', 'x2_film': 'Ext2,film_part'}
     src = f'#include "{CK}/ext.c"\nconst unsigned TEST_OFFS[] = {{ ' + ', '.join(f'__builtin_offsetof({v})' for v in fields.values()) + ' };\n'
     c, o, b = f'{TMP}/offs.c', f'{TMP}/offs.o', f'{TMP}/offs.bin'
     open(c, 'w').write(src)
@@ -335,6 +335,7 @@ def pk(out): return peeks(out)
 def u32(b): return struct.unpack('<I', b[:4])[0]
 def start(game): return [p8(PET + 0x13, 1), *OPEN_PLAY, p8(g('pick'), game), 'press A', 'wait 85']
 def popcount_keep(b): return bin(u32(b[0:4])).count('1') + (b[4] & 1)
+def pkc(v, i): return popcount_keep(v[i][1]) + bin(u32(v[i + 3][1])).count('1')   # (v8.3j: plus the pool's entries 33-49, kept in Ext2)
 
 def t_games():
     # the picker: PLAY opens it, DOWN moves, B goes back to the room
@@ -495,7 +496,7 @@ def t_fixes():
 
 def t_unlocks():
     kp = g('keep')
-    peek_keep = [f'peek {kp:08x} 8', f'peek {g("deco", "d_unlock"):08x} 1', f'peek {g("deco", "d_owned"):08x} 4']
+    peek_keep = [f'peek {kp:08x} 8', f'peek {g("deco", "d_unlock"):08x} 1', f'peek {g("deco", "d_owned"):08x} 4', f'peek {g("ext2", "x2_keep"):08x} 4']
     UN = [0, 4, 8, 13, 18, 23, 27]; ADD = [0, 4, 4, 5, 5, 5, 4]
     # a version-9 save: what its shop had opened becomes the kept set
     if os.path.exists(BASE9):
@@ -503,23 +504,23 @@ def t_unlocks():
             a = copy_save(name)
             run(BASE9, BOOT + ['wait 600', f'savesram {TMP}/v9.sav'], a)
             v = pk(run(ROM, ['wait 30'] + peek_keep + [f'savesram {TMP}/v10.sav'], f'{TMP}/v9.sav'))
-            n, lv, own = popcount_keep(v[0][1]), v[1][1][0], bin(u32(v[2][1])).count('1')
+            n, lv, own = pkc(v, 0), v[1][1][0], bin(u32(v[2][1])).count('1')
             d = open(f'{TMP}/v10.sav', 'rb').read()
             ver = save_ver(d)
             check(f'unlocks: a v9 "{name}" save keeps its shop unlocks ({n} at level {lv}) and saves as the current version',
                   v[0][1][6] == 1 and 1 <= lv <= 6 and UN[lv] <= n <= UN[lv] + own and ver == CUR_VER, f'n {n} lv {lv} own {own} ver {ver}')
     # growing opens more, from the 27 not left out this life
     out = run(ROM, BOOT + peek_keep + [p8(g('deco', 'd_unlock'), 2), 'wait 5'] + peek_keep, copy_save('adult'))
-    v = pk(out); n0, n1, lv = popcount_keep(v[0][1]), popcount_keep(v[3][1]), v[4][1][0]
+    v = pk(out); n0, n1, lv = pkc(v, 0), pkc(v, 4), v[5][1][0]
     want = min(27, n0 + sum(ADD[3:lv + 1]))
     check(f'unlocks: growing to level {lv} opens {want - n0} more pieces', n1 == want, f'{n0} -> {n1}')
     sc = BOOT + [p8(g('deco', 'd_unlock'), 0)] + ['wait 3', p8(g('deco', 'd_unlock'), 0)] * 4 + ['wait 3'] + peek_keep
     v = pk(run(ROM, sc, copy_save('adult')))
-    check('unlocks: a critter opens at most 27 pieces (6 left out each life)', popcount_keep(v[0][1]) == 27, str(v[0]))
+    check('unlocks: a critter opens at most 27 pieces (of 50 since v8.3j)', pkc(v, 0) == 27, str(v[0]))
     # a new egg after running away starts its own shop (its first level opens 4)
     sc = BOOT + peek_keep + [p8(PET + 4, 8), 'wait 5', p8(PET + 4, 0), 'wait 10'] + peek_keep
-    v = pk(run(ROM, sc, copy_save('adult'))); n0, n1 = popcount_keep(v[0][1]), popcount_keep(v[3][1])
-    check('unlocks: a new egg starts the shop over', n0 > 4 and n1 == 4 and v[4][1][0] == 1, f'{n0} -> {n1}, level {v[4][1][0]}')
+    v = pk(run(ROM, sc, copy_save('adult'))); n0, n1 = pkc(v, 0), pkc(v, 4)
+    check('unlocks: a new egg starts the shop over', n0 > 4 and n1 == 4 and v[5][1][0] == 1, f'{n0} -> {n1}, level {v[5][1][0]}')
     # v8.3d: a new egg's moon starts at a random phase (Garden.spare[0] = 0x100 | the offset), so its first night isn't always full
     ph = []
     for w in (30, 37):
@@ -531,7 +532,24 @@ def t_unlocks():
     sc = BOOT + ['press START', 'wait 10'] + ['press DOWN', 'wait 3'] * 5 + ['press A', 'wait 5', 'press A', 'waitscene 0', 'wait 30',
           'press DOWN', 'wait 5', 'press A', 'wait 10', 'press A', 'wait 60', 'scene'] + peek_keep
     out = run(ROM, sc, copy_save('adult')); v = pk(out)
-    check('unlocks: NEW EGG on the title starts the shop over', v and popcount_keep(v[-3][1]) == 4, out[-300:])
+    check('unlocks: NEW EGG on the title starts the shop over', v and pkc(v, len(v) - 4) == 4, out[-300:])
+    # v8.3j: a v8.3 save (version 15) converts to 16 and keeps its decor; the new part starts empty
+    REL = f'{CK}/StarfallMeadow_v8.3.gba'
+    if os.path.exists(REL):
+        OW = g('deco', 'd_owned')
+        run(REL, BOOT + ['press START', 'wait 10', 'press B', 'wait 1200', f'savesram {TMP}/r15.sav'], copy_save('adult'))
+        d15 = open(f'{TMP}/r15.sav', 'rb').read(); seq15 = max(u32(d15[a + 8:a + 12]) for a in SAVE_AT if d15[a:a + 4] == b'CKS8')
+        v = pk(run(ROM, ['wait 30', f'peek {g("save_seq"):08x} 4', f'peek {g("ext2"):08x} 12', 'wait 600', f'savesram {TMP}/r16.sav'], f'{TMP}/r15.sav'))
+        check('unlocks: v8.3j: a v8.3 save (version 15) is read, re-saved as version 16, and the new save part starts empty',
+              save_ver(d15) == 15 and u32(v[0][1]) == seq15 + 1 and v[1][1][:9] == bytes(9) and save_ver(open(f'{TMP}/r16.sav', 'rb').read()) == 16, f'seq15 {seq15} {v}')
+    # v8.3j: buying one of the new pieces marks it owned (kept past the first 32 decor bits) and places it; a reload keeps it
+    KH = g('ext2', 'x2_keep'); OH = g('deco', 'd_owned'); K = g('deco', 'k_slot')   # (the canopy bed is decor bit 30: still in Deco.owned)
+    sc = BOOT + DAY + [*[p8(K + i, 0xFF) for i in range(6)], p32(kp, 0), p8(kp + 4, 0), p32(KH, 1), p8(g('deco', 'd_unlock'), 6), *p16(g('ext', 'e_coins'), 500), p32(OH, 0), p32(g('ext2', 'x2_owned'), 0),
+                       'wait 4', 'press SELECT', 'wait 8', 'press DOWN', 'wait 4', 'press DOWN', 'wait 4', 'press A', 'wait 20', 'press LEFT', 'wait 6', 'press A', 'wait 20', f'peek {OH:08x} 4', f'peek {K:08x} 1', 'press B', 'wait 30', f'savesram {TMP}/buy.sav']
+    v = pk(run(ROM, sc, copy_save('adult')))
+    v2 = pk(run(ROM, ['wait 30', f'peek {OH:08x} 4', f'peek {K:08x} 1'], f'{TMP}/buy.sav'))
+    check('unlocks: v8.3j: buying the canopy bed owns it, places it under the window, and a reload keeps it',
+          u32(v[0][1]) >> 30 & 1 and v[1][1][0] == 44 and u32(v2[0][1]) >> 30 & 1 and v2[1][1][0] == 44, f'{v} {v2}')
 
 # ---------------------------------------------------------------- v8 phase 6: the journal and the bigger save
 def t_journal():
@@ -588,9 +606,9 @@ def t_journal():
         sc = BOOT + [*p16(W, 7), *p16(W + 2, 5), p32(F0, 0x2a), 'wait 1000', f'savesram {TMP}/v14b.sav']
         run(BASE14, sc, copy_save('adult'))
         v = peeks(run(ROM, ['wait 30', f'peek {W:08x} 4', f'peek {F0:08x} 4', f'peek {g("gdn", "g_seeds"):08x} 1', f'savesram {TMP}/v15.sav'], f'{TMP}/v14b.sav'))
-        check('journal: a v14 save keeps its wishes, stories and collection, gains a garden, and saves as v15',
+        check('journal: a v14 save keeps its wishes, stories and collection, gains a garden, and saves as the current version',
               struct.unpack('<2H', v[0][1]) == (7, 5) and struct.unpack('<I', v[1][1])[0] == 0x2a and v[2][1][0] == 3
-              and save_ver(open(f'{TMP}/v15.sav', 'rb').read()) == 15, str(v))
+              and save_ver(open(f'{TMP}/v15.sav', 'rb').read()) == CUR_VER, str(v))
     # a farewell writes the critter's story; running away counts it, but gives no star
     sc = BOOT + peek_jr + [p8(g('so_pend'), 1), 'wait 30', f'peek {g("mode"):08x} 1'] + peek_jr
     out = run(ROM, sc, copy_save('adult')); v = peeks(out)

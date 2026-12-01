@@ -23,14 +23,19 @@ def bgr(c): return (c[0]>>3) | ((c[1]>>3)<<5) | ((c[2]>>3)<<10)
 NAMES = ['BED', 'FISHBOWL', 'PLANT0', 'RADIO', 'CLOCK', 'BOOKSHELF', 'TOYBOX', 'TV', 'PORTRAIT', 'MOBILE', 'LANTERN',
          'SWING', 'SANDBOX', 'BIRDBATH', 'GARDEN', None, None, None,
          'BEANBAG', 'PIANO', 'ARCADE', 'FIREPLACE', 'MIRROR', 'GUITAR', 'DISCO', 'PLANE', 'TRAMPOLINE', 'SLIDE', 'POND', 'FLOWERS',
-         'PLANT1', 'PLANT2', 'BEDTOY']
+         'PLANT1', 'PLANT2', 'BEDTOY',
+         # v8.3j: the new pieces, entries 33-46 (ext.c's decor_entry: 33 + it - IT_CANOPY)
+         'CANOPY', 'HAMMOCK', 'RECORD', 'DOLLHOUSE', 'STARCHART', 'DREAM', 'LIGHTS', 'CHIMES', 'TERRARIUM', 'SAKURA',
+         'SEESAW', 'KPOOL', 'BIRDHOUSE', 'GNOME']
 # v8.3: the themed spots. 0 under the window (bed, beanbag), 1 under the picture (radio, TV, piano, arcade, fireplace),
 # 2 the wall, 3 the ceiling, 4-5 the yard, 6 the right-hand corner (fishbowl, plant), 7 the bed's foot (the toy box,
 # drawn with the bed: BEDTOY shares the bed's palette band)
-SLOT_OF = [0, 6, 6, 1, 2, 2, 7, 1, 2, 3, 3, 4, 4, 5, 5, 0xFF, 0xFF, 0xFF, 0, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 0]
+SLOT_OF = [0, 6, 6, 1, 2, 2, 7, 1, 2, 3, 3, 4, 4, 5, 5, 0xFF, 0xFF, 0xFF, 0, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 0,
+           0, 0, 1, 1, 2, 2, 3, 3, 6, 6, 4, 4, 5, 5]
 BAND0, BANDN = 208, 12
 BAND_OF = {0: 208, 1: 220, 2: 232, 3: 244, 4: 208, 5: 220, 6: 196, 7: 208}   # (6: 196-207, free indoors since the room has 52 colours)
-FLOOR = ['BED', 'BEDTOY', 'BEANBAG', 'FIREPLACE', 'TV', 'RADIO', 'ARCADE', 'PIANO', 'FISHBOWL', 'PLANT0', 'PLANT1', 'PLANT2']
+FLOOR = ['BED', 'BEDTOY', 'BEANBAG', 'FIREPLACE', 'TV', 'RADIO', 'ARCADE', 'PIANO', 'FISHBOWL', 'PLANT0', 'PLANT1', 'PLANT2',
+         'CANOPY', 'HAMMOCK', 'RECORD', 'DOLLHOUSE', 'TERRARIUM', 'SAKURA']
 def cl(v): return max(0, min(255, int(round(v))))
 def room_night(c): return (cl(c[0]*0.53), cl(c[1]*0.56), cl(c[2]*0.80+12))      # follows how the game darkens its wall
 def yard_night(c): return (cl(c[0]*0.36+8), cl(c[1]*0.42+14), cl(c[2]*0.55+44))   # the yard's blue night
@@ -109,7 +114,7 @@ def build():
              (len(sp), ','.join('{%d,%d,%d}' % t for t in sp), *decor.STAND_X))
     o.insert(len(o)-2, 'static const u8 FP_SHADE[3][%d]={%s};\n' % (256, ','.join('{%s}' % ','.join(map(str, r)) for r in shade)))
     # yard toys: frames share one palette in band 2 (only one toy is out at a time)
-    TOYS = ['BALL', 'KITE', 'FRISBEE', 'SPRINKLER', 'PINWHEEL']; tband = BAND0+2*BANDN
+    TOYS = ['BALL', 'KITE', 'FRISBEE', 'SPRINKLER', 'PINWHEEL', 'TOP', 'BALLOON', 'JACK']; tband = BAND0+2*BANDN
     tfr = []; tpal = []
     for ti, nm in enumerate(TOYS):
         ramps, fr = decor.T[nm]; imgs = [decor.render_toy(nm, k) for k in range(len(fr))]
@@ -132,7 +137,7 @@ def build():
                 pix += bytes(lut[img[y][x]] if img[y][x] is not None else 0 for x in range(x0, x1+1))
     o[-2] = 'static const u8 DEC_PIX[%d]={%s};\n' % (len(pix), ','.join(map(str, pix)))
     o[-1] = 'static const u8 DEC_ROWS[%d]={%s};\n' % (len(rows), ','.join(map(str, rows)))
-    o.append('enum { TOY_BALL, TOY_KITE, TOY_FRISBEE, TOY_SPRINKLER, TOY_PINWHEEL, TOY_N };\n')
+    o.append('enum { TOY_BALL, TOY_KITE, TOY_FRISBEE, TOY_SPRINKLER, TOY_PINWHEEL, TOY_TOP, TOY_BALLOON, TOY_JACK, TOY_N };\n')
     first = {}
     for i, f in enumerate(tfr): first.setdefault(f[0], i)
     o.append('static const u8 TOY_FIRST[TOY_N]={%s};\n' % ','.join(str(first[i]) for i in range(len(TOYS))))

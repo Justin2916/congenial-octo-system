@@ -93,7 +93,7 @@ def BED(c):
 # v8.3: the firefly jar's stand (it comes with the first firefly caught): in the middle under the window when nothing
 # stands on the left, or just right of what does (the bed or another left piece). Not a decor piece: ext.c draws it
 # in the room's own colours (STAND_PIX), so it needs no palette band.
-STAND_X = (37, 82)                                   # its left edge: under the window / right of the left piece (v8.3i: the bigger bed)
+STAND_X = (37, 87)                                   # its left edge: under the window / right of the left piece (v8.3j: clear of the canopy's posts)
 STAND_RAMPS = {'wood': WOOD, 'mat': ramp((246, 238, 222))}
 def stand(X):
     def f(c):
@@ -685,3 +685,243 @@ T['PINWHEEL'] = ({'p1': ramp((236, 84, 96)), 'p2': ramp((255, 210, 80)), 'p3': r
 def render_toy(name, k):
     ramps, fr = T[name]; c = SC(); fr[k](c); return c.rgb(ramps)
 TOY_ANCHOR = {'BALL': (50, 50), 'KITE': (50, 44), 'FRISBEE': (50, 54), 'SPRINKLER': (50, 54), 'PINWHEEL': (55, 55)}
+
+# ================================================================== v8.3j: the new pieces (drawn where they stand)
+def _bed_body(c, quilt='quilt'):
+    _floor_trap(c, 99, 111, 17, 73, 13, 77, quilt, lambda x, y: 2 if ((x//6)+(y//3)) % 2 else 1)
+    _floor_trap(c, 96, 99, 19, 71, 18, 72, 'mat', lambda x, y: 1)
+    c.ellipse(32, 96, 9, 3.2, 'pil'); c.ellipse(58, 96, 9, 3.2, 'pil')
+    bevel(c, 11, 112, 68, 5, 'mat', 2); bevel(c, 10, 116, 70, 4, 'wood', 2)
+    rect(c, 11, 120, 4, 2, 'wood', 3); rect(c, 75, 120, 4, 2, 'wood', 3)
+@item('CANOPY', {'wood': WOOD, 'mat': ramp((246, 238, 222)), 'quilt': ramp((170, 140, 230)), 'pil': ramp((250, 250, 250)),
+                 'drape': ramp((250, 214, 226)), 'trim': ramp((240, 196, 90))})
+def CANOPY(c):
+    for x in (13, 75): rect(c, x, 70, 2, 28, 'wood', 2)                # the back posts
+    bevel(c, 15, 82, 60, 15, 'wood', 2, r=4)                           # headboard
+    _bed_body(c)
+    for x in (8, 80): bevel(c, x, 66, 3, 55, 'wood', 2)                # the front posts
+    for x in (8, 80): c.ellipse(x+1.5, 65, 2.2, 2.2, 'trim')
+    bevel(c, 7, 66, 77, 4, 'drape', 1)                                 # the canopy's scalloped valance
+    for k in range(13): c.ellipse(10+k*6, 70, 3.2, 2.2, 'drape')
+    for x in range(7, 84, 2): c.px(x, 66, (255, 240, 246))
+    for side, x0 in ((0, 11), (1, 73)):                                # drapes, tied back at the front posts
+        for y in range(72, 96):
+            w = max(1, 7 - abs(y-86)//2)
+            for i in range(w): tp(c, x0+i if side == 0 else x0+6-i, y, 'drape', 1 if i == 0 else 2)
+        rect(c, x0+(0 if side == 0 else 3), 86, 4, 2, 'trim', 1)
+    grain(c, 10, 82, 70, 40, 'wood', 1)
+
+@item('HAMMOCK', {'wood': WOOD, 's1': ramp((236, 96, 96)), 's2': ramp((250, 206, 90)), 's3': ramp((100, 180, 230)), 'rope': ramp((230, 214, 170))})
+def HAMMOCK(c):
+    for x0, d in ((8, 1), (82, -1)):                                   # the stand's ends: a slanted post each
+        line(c, x0, 119, x0+7*d, 82, (150, 100, 66)); line(c, x0+d, 119, x0+d+7*d, 82, (196, 140, 92))
+        c.ellipse(x0+7*d+0.5, 82, 1.8, 1.8, 'wood')
+    bevel(c, 6, 117, 79, 4, 'wood', 2)                                 # its base bar
+    for x in range(17, 74):                                            # the striped bed of the hammock, sagging
+        t = (x-17)/56; top = int(86+math.sin(t*math.pi)*14)
+        for y in range(top, top+6):
+            tp(c, x, y, ('s1', 's2', 's3')[((x-17)//5) % 3], 1 if y == top else 2 if y < top+5 else 3)
+    line(c, 17, 87, 15, 83, (230, 214, 170)); line(c, 73, 87, 75, 83, (230, 214, 170))
+    for x in range(19, 73, 3):                                         # a fringe along its edge
+        t = (x-17)/56; y = int(92+math.sin(t*math.pi)*14); c.px(x, y, (250, 240, 220)); c.px(x, y+1, (230, 214, 170))
+    grain(c, 6, 117, 79, 4, 'wood', 4)
+
+@item('RECORD', {'wood': ramp((150, 80, 60)), 'brass': ramp((240, 196, 90)), 'disc': ramp((50, 46, 60)), 'lbl': ramp((236, 84, 84)), 'stw': WOOD, 'stm': ramp((246, 238, 222))})
+def RECORD(c):
+    side_table(171, 27, 93, 106)(c)
+    bevel(c, 173, 85, 23, 8, 'wood', 2, r=1); rect(c, 176, 88, 17, 1, 'wood', 3)
+    c.ellipse(184.5, 84.5, 9, 2.2, 'disc'); c.ellipse(184.5, 84.3, 2.2, 0.8, 'lbl', shade=False)
+    c.ellipse(195, 89, 1.5, 1.5, 'brass'); line(c, 196, 89, 199, 91, (200, 160, 80))
+    line(c, 190, 84, 187, 79, (200, 160, 70)); line(c, 191, 84, 188, 79, (240, 196, 90))
+    for k in range(10):                                                # the horn, flaring up and left (it stays under y 64)
+        t = k/9; cx = 187-t*9; cy = 78-t*5; r = 1.4+t*6
+        c.ellipse(cx, cy, r*0.55, r, 'brass', shade=True)
+    c.ellipse(177.5, 73, 2.8, 6.4, 'brass'); c.ellipse(177.3, 73, 1.6, 4.4, 'disc', shade=False)
+    grain(c, 173, 85, 23, 8, 'wood', 6)
+
+@item('DOLLHOUSE', {'wall': ramp((250, 190, 200)), 'roof': ramp((90, 170, 170)), 'wood': WOOD, 'win': ramp((255, 226, 130)), 'door': ramp((150, 100, 200))})
+def DOLLHOUSE(c):
+    X, W = 168, 33
+    c.poly([(X-2, 82), (X+W//2, 68), (X+W+1, 82)], 'roof', nc=(X+W//2, 74, 20, 10))
+    rect(c, X+24, 69, 4, 8, 'wood', 3)
+    bevel(c, X, 82, W, 24, 'wall', 2)
+    hline(c, X, X+W-1, 93, mix((250, 190, 200), OUTLINE, 0.5))
+    for (wx, wy) in ((X+4, 85), (X+22, 85), (X+22, 96)):
+        bevel(c, wx, wy, 7, 6, 'win', 1); vline(c, wx+3, wy, wy+5, mix((255, 226, 130), OUTLINE, 0.5))
+    bevel(c, X+5, 96, 7, 10, 'door', 2, r=1); c.px(X+10, 101, (240, 196, 90))
+    c.ellipse(X+W//2+0.5, 76, 2.2, 2.2, 'win')
+    bevel(c, X-2, 106, W+4, 2, 'wood', 2)
+
+@item('STARCHART', {'gold': ramp((240, 196, 90)), 'night': ramp((44, 54, 110))})
+def STARCHART(c):
+    bevel(c, 124, 35, 29, 28, 'gold', 2, r=1)
+    for yy in range(38, 60):
+        for xx in range(127, 150): tp(c, xx, yy, 'night', 3 if yy < 45 else 2 if yy < 53 else 3)
+    stars = ((131, 42), (136, 45), (141, 41), (146, 46), (144, 52), (134, 55), (139, 50), (129, 49))
+    for (a, b) in ((0, 1), (1, 2), (2, 3), (3, 4), (6, 5), (6, 1)): line(c, *stars[a], *stars[b], (120, 140, 200))
+    for (x, y) in stars: c.px(x, y, (255, 250, 200))
+    c.ellipse(146, 56.5, 2.2, 2.2, 'gold')
+    vline(c, 138, 29, 34, OUTLINE)
+
+@item('DREAM', {'hoop': WOOD, 'web': ramp((246, 238, 222)), 'f1': ramp((250, 250, 250)), 'f2': ramp((170, 140, 230)), 'bead': ramp((100, 180, 230))})
+def DREAM(c):
+    vline(c, 138, 29, 33, OUTLINE)
+    for k in range(64):
+        a = k*2*math.pi/64
+        for r in (9.5, 10.2): tp(c, int(round(138+r*math.cos(a)-0.5)), int(round(43+r*math.sin(a)-0.5)), 'hoop', 1 if a > math.pi else 3)
+    for k in range(8):
+        a = k*math.pi/4 + 0.2
+        line(c, 138+8.8*math.cos(a), 43+8.8*math.sin(a), 138+3*math.cos(a+0.4), 43+3*math.sin(a+0.4), (236, 226, 206))
+    c.ellipse(138, 43, 1.4, 1.4, 'bead')
+    for i, x in enumerate((131, 138, 145)):
+        top = 53 if i != 1 else 54
+        vline(c, x, top, top+3, (190, 160, 120)); c.ellipse(x+0.5, top+4, 1.2, 1.2, 'bead')
+        c.ellipse(x+0.5, top+10, 2.2, 5.2, 'f2' if i == 1 else 'f1'); vline(c, x, top+6, top+14, mix((170, 140, 230), OUTLINE, 0.4))
+
+LIGHT_X = list(range(88, 124, 6))                                     # the bulbs (ext.c pulses them in turn)
+def _light_y(x): return int(29 + math.sin((((x-84) % 21)/21)*math.pi)*6)
+@item('LIGHTS', {'b1': ramp((255, 120, 120)), 'b2': ramp((255, 220, 110)), 'b3': ramp((120, 220, 150)), 'b4': ramp((130, 180, 255))})
+def LIGHTS(c):
+    for x in range(84, 127): c.px(x, _light_y(x), (70, 64, 80))      # two swags, x 84-126 (clear of the wall spot)
+    for i, x in enumerate(LIGHT_X):
+        y = _light_y(x); c.px(x, y+1, (60, 60, 70))
+        c.ellipse(x+0.5, y+3.5, 1.6, 2.2, ('b1', 'b2', 'b3', 'b4')[i % 4])
+
+@item('CHIMES', {'wood': WOOD, 'tube': ramp((200, 206, 226)), 'sail': ramp((100, 180, 120))})
+def CHIMES(c):
+    vline(c, 101, 28, 34, OUTLINE); c.ellipse(101.5, 35.5, 8, 1.8, 'wood')
+    for (x, L) in ((95, 12), (98, 16), (101, 19), (104, 15), (107, 11)):
+        vline(c, x, 37, 39, (120, 110, 130)); bevel(c, x-1, 40, 2, L, 'tube', 2)
+    vline(c, 101, 37, 60, (120, 110, 130)); c.ellipse(101.5, 50, 2.2, 1, 'wood')
+    c.poly([(101, 60), (104, 63), (101, 68), (98, 63)], 'sail', tone=2)
+
+@item('TERRARIUM', {'glass': ramp((200, 236, 246)), 'soil': ramp((120, 84, 60)), 'moss': ramp((110, 190, 100)), 'fern': ramp((80, 160, 90)), 'peb': ramp((190, 186, 200)), 'cap': ramp((60, 52, 70)), 'stw': WOOD, 'stm': ramp((246, 238, 222))})
+def TERRARIUM(c):
+    side_table(211, 22, 93, 106)(c)
+    for yy in range(74, 93):
+        for xx in range(210, 234):
+            if yy < 78 and ((xx+0.5-221.5)/12)**2 + ((yy+0.5-78)/4)**2 > 1: continue
+            edge = xx in (210, 233) or yy == 92
+            if yy >= 86: tp(c, xx, yy, 'soil', 2 if yy < 89 else 3)
+            elif yy >= 84: tp(c, xx, yy, 'moss', 1 if (xx+yy) % 3 else 2)
+            else: tp(c, xx, yy, 'glass', 0 if edge else 1)
+    for (x, y) in ((214, 87), (225, 88), (229, 86)): disc(c, x, y, 1.2, 'peb', 1)
+    for (x, h, a) in ((217, 9, -1.9), (219, 11, -1.4), (223, 8, -1.1), (226, 10, -1.7)): leafy(c, x, 84, a, h, 'fern')
+    c.ellipse(229, 83, 1.6, 1.2, 'peb')
+    for k in range(6): c.px(212, 79+k, (255, 255, 255))
+    c.px(214, 77, (255, 255, 255)); bevel(c, 219, 72, 6, 2, 'cap', 2)
+
+@item('SAKURA', {'pot': ramp((80, 120, 200)), 'bark': ramp((120, 84, 70)), 'bl': ramp((250, 176, 206)), 'bl2': ramp((255, 226, 236)), 'moss': ramp((120, 190, 100)), 'stw': WOOD, 'stm': ramp((246, 238, 222))})
+def SAKURA(c):
+    side_table(210, 24, 98, 106)(c)
+    bevel(c, 208, 92, 28, 6, 'pot', 2, r=1); c.ellipse(222, 92, 12, 1.4, 'moss')
+    pts = [(221, 92), (220, 88), (222, 85), (225, 82), (224, 78), (221, 75), (218, 73)]
+    for i in range(len(pts)-1):
+        (x0, y0), (x1, y1) = pts[i], pts[i+1]
+        for k in range(6):
+            t = k/5; x = x0+(x1-x0)*t; y = y0+(y1-y0)*t; w = 2.2-i*0.25
+            for o in range(-int(w), int(w)+1): tp(c, int(round(x+o)), int(round(y)), 'bark', 1 if o < 0 else 3 if o > 0 else 2)
+    line(c, 224, 81, 231, 79, (120, 84, 70)); line(c, 222, 86, 214, 84, (120, 84, 70))
+    rnd = random.Random(3)
+    for (cx, cy, rx, ry) in ((217, 71, 7.5, 3.6), (229, 77, 6.5, 3.2), (212, 82, 6, 3), (224, 66, 5.5, 2.8)):
+        c.ellipse(cx, cy, rx, ry, 'bl')
+        for k in range(int(rx*ry*0.9)):
+            x = int(cx + rnd.uniform(-rx+1, rx-1)); y = int(cy + rnd.uniform(-ry+1, ry-1))
+            if c.mat[y][x] == 'bl': c.mat[y][x] = 'bl2'
+
+@item('SEESAW', {'plank': ramp((236, 96, 96)), 'base': ramp((250, 206, 90)), 'grip': ramp((90, 150, 240))})
+def SEESAW(c):
+    c.poly([(46, 104), (52, 92), (58, 104)], 'base', nc=(52, 98, 8, 8)); c.ellipse(52, 92, 2.2, 2.2, 'grip')
+    for x in range(28, 77):
+        y = 98 - (x-28)*0.26
+        for k in range(3): tp(c, x, int(y)+k-1, 'plank', 1 if k == 0 else 2 if k == 1 else 3)
+    for x0 in (31, 72):
+        y = 98 - (x0-28)*0.26
+        vline(c, x0, int(y)-6, int(y)-2, (60, 100, 200)); hline(c, x0-2, x0+2, int(y)-6, (90, 150, 240))
+    rect(c, 26, 100, 4, 2, 'base', 3)
+
+@item('KPOOL', {'ring': ramp((120, 190, 250)), 'ring2': ramp((250, 250, 250)), 'water': ramp((110, 200, 236)), 'duck': ramp((255, 220, 80)), 'wall': ramp((90, 160, 230))})
+def KPOOL(c):
+    cx, cy, RX, RY, rx, ry, H = 52, 95, 23, 7, 19, 5, 6
+    for yy in range(84, 110):
+        for xx in range(cx-RX, cx+RX+1):
+            u = (xx+0.5-cx)/RX
+            if abs(u) > 1: continue
+            yb = cy + RY*math.sqrt(1-u*u)
+            if yb <= yy+0.5 <= yb+H: tp(c, xx, yy, 'ring' if int((xx-cx+RX)/5) % 2 else 'ring2', 2 if abs(u) < 0.7 else 3)
+    for yy in range(84, 104):
+        for xx in range(cx-RX, cx+RX+1):
+            if ((xx+0.5-cx)/RX)**2 + ((yy+0.5-cy)/RY)**2 > 1: continue
+            if ((xx+0.5-cx)/rx)**2 + ((yy+0.5-cy)/ry)**2 > 1:
+                seg = int((math.atan2((yy+0.5-cy)*3, xx+0.5-cx)+math.pi)/(math.pi/6)) % 2
+                tp(c, xx, yy, 'ring' if seg else 'ring2', 0 if yy < cy-2 else 1)
+            elif ((xx+0.5-cx)/rx)**2 + ((yy+0.5-cy-2.2)/ry)**2 > 1: tp(c, xx, yy, 'wall', 2)
+            else: tp(c, xx, yy, 'water', 1 if yy < cy+1 else 2)
+    c.ellipse(59, 96, 3, 2, 'duck'); c.ellipse(61, 93, 1.8, 1.8, 'duck'); c.px(63, 93, (250, 140, 60)); c.px(61, 92, OUTLINE)
+
+@item('BIRDHOUSE', {'wood': WOOD, 'roof': ramp((236, 96, 96)), 'house': ramp((250, 214, 150)), 'bird': ramp((100, 160, 240))})
+def BIRDHOUSE(c):
+    bevel(c, 185, 76, 3, 29, 'wood', 2)
+    c.poly([(177, 66), (186.5, 58), (196, 66)], 'roof', nc=(186, 62, 10, 6))
+    bevel(c, 179, 66, 15, 12, 'house', 2)
+    for yy in range(69, 73):
+        for xx in range(185, 189):
+            if math.hypot(xx+0.5-186.5, yy+0.5-70.5) <= 1.7: c.px(xx, yy, (40, 30, 30))
+    rect(c, 186, 74, 2, 1, 'wood', 3)
+    grain(c, 179, 66, 15, 12, 'house', 2, 0.08)
+
+@item('GNOME', {'hat': ramp((236, 70, 70)), 'beard': ramp((250, 250, 250)), 'coat': ramp((90, 130, 220)), 'skin': ramp((250, 200, 170)), 'boot': ramp((120, 84, 60)), 'shroom': ramp((236, 80, 80)), 'stalk': ramp((246, 238, 222)), 'lamp': ramp((255, 220, 110)), 'iron': ramp((70, 64, 80))})
+def GNOME(c):
+    c.poly([(180, 85), (186, 69), (192, 85)], 'hat', nc=(186, 79, 6, 10))
+    bevel(c, 182, 85, 9, 4, 'skin', 1, r=1); c.px(184, 86, OUTLINE); c.px(188, 86, OUTLINE)
+    c.px(186, 87, (236, 120, 110)); c.px(187, 87, (236, 120, 110))
+    bevel(c, 181, 92, 11, 9, 'coat', 2, r=2)
+    c.poly([(181, 89), (186, 99), (192, 89)], 'beard', nc=(186, 92, 6, 6))
+    for (x0, y0, x1, y1) in ((181, 93, 177, 98), (192, 93, 195, 97)):
+        line(c, x0, y0, x1, y1, (60, 100, 200)); line(c, x0, y0+1, x1, y1+1, (90, 130, 220)); line(c, x0, y0+2, x1, y1+2, (60, 100, 200))
+    disc(c, 177, 99, 1.4, 'skin', 1); disc(c, 195, 98, 1.4, 'skin', 1)
+    vline(c, 177, 100, 101, (70, 64, 80))
+    bevel(c, 175, 102, 5, 5, 'lamp', 0); rect(c, 175, 102, 5, 1, 'iron', 2); rect(c, 175, 106, 5, 1, 'iron', 2)
+    rect(c, 181, 97, 11, 1, 'boot', 2); bevel(c, 181, 101, 5, 3, 'boot', 2); bevel(c, 187, 101, 5, 3, 'boot', 2)
+    rect(c, 199, 98, 2, 6, 'stalk', 1); c.ellipse(200, 97, 4.2, 2.6, 'shroom')
+    for (x, y) in ((198, 96), (201, 95)): c.px(x, y, (255, 255, 255))
+
+# the new yard toys (frames round (55,55), like the others)
+def top_frame(k):
+    def f(c):
+        if k == 3:                                                     # wobbled over, resting on its side
+            c.poly([(46, 58), (62, 54), (60, 60)], 't1', nc=(55, 58, 8, 4)); c.ellipse(47, 58, 2.2, 3, 't2'); return
+        rect(c, 54, 46, 2, 3, 'pin', 2)
+        c.poly([(47, 49), (63, 49), (55, 59)], 't1', nc=(55, 52, 8, 6)); c.ellipse(55, 49, 8, 2, 't2')
+        for xx in range(48, 63):
+            for yy in range(49, 59):
+                if c.mat[yy][xx] == 't1' and ((xx-48+k*2)//3) % 2: c.mat[yy][xx] = 't2'
+    return f
+T['TOP'] = ({'t1': ramp((236, 96, 96)), 't2': ramp((255, 220, 110)), 'pin': WOOD}, [top_frame(k) for k in range(4)])
+def balloon_frame(k):
+    def f(c):
+        dx = (0, 1, 0, -1)[k]
+        c.ellipse(55+dx, 41, 5, 6, 'b'); c.poly([(54+dx, 47), (56+dx, 47), (55+dx, 49)], 'b', tone=3)
+        c.px(53+dx, 38, (255, 220, 230)); c.px(52+dx, 39, (255, 220, 230))
+        for y in range(49, 64): c.px(55 + (dx if y < 56 else 0) + (1 if (y//4) % 2 else 0), y, (230, 230, 240))
+        hline(c, 53, 57, 64, (230, 230, 240))
+    return f
+T['BALLOON'] = ({'b': ramp((236, 70, 90))}, [balloon_frame(k) for k in range(4)])
+def jack_frame(pop):
+    def f(c):
+        bevel(c, 48, 55, 14, 10, 'box', 2)
+        rect(c, 48, 55, 14, 1, 'trim', 1); c.poly([(55, 57), (57, 60), (55, 63), (53, 60)], 'trim', tone=1)
+        if pop == 0: bevel(c, 47, 52, 16, 3, 'box', 1); return
+        bevel(c, 44, 48, 3, 7, 'box', 1)
+        top = (54, 45, 40)[pop]
+        for y in range(top+6, 55): c.px(55 + (1 if (y % 3) == 0 else -1 if (y % 3) == 1 else 0), y, (200, 200, 220))
+        for k in range(6):
+            a = k*math.pi/3; c.ellipse(55.5+3.6*math.cos(a), top+5+1.0*math.sin(a), 1.6, 1.1, 'ruff' if k % 2 else 'ruff2')
+        c.ellipse(55.5, top+1, 3.6, 3.6, 'clown')
+        c.ellipse(51.5, top-1, 1.6, 1.8, 'hair'); c.ellipse(59.5, top-1, 1.6, 1.8, 'hair')
+        c.px(54, top, OUTLINE); c.px(57, top, OUTLINE); disc(c, 55.5, top+1.8, 0.9, 'nose', 1)
+        c.ellipse(55.5, top-3, 1.8, 1.0, 'ruff2')
+    return f
+T['JACK'] = ({'box': ramp((170, 140, 230)), 'trim': ramp((255, 210, 80)), 'clown': ramp((250, 226, 206)), 'hair': ramp((250, 150, 60)),
+             'nose': ramp((236, 60, 70)), 'ruff': ramp((120, 210, 200)), 'ruff2': ramp((250, 250, 250))}, [jack_frame(p) for p in range(3)])
+TOY_ANCHOR.update({'TOP': (55, 59), 'BALLOON': (55, 64), 'JACK': (55, 65)})

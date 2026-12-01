@@ -46,7 +46,7 @@ in the extension uses the RAM just after it, but check the size if you add a lot
 The test emulator: `./emu` (built by `build.sh`). Usage: `emu rom.gba script [sram]`. It writes SRAM back
 to the save file, so always copy a save first (the tests do this).
 
-`python3 tests/run_tests.py <sections...>`. There are 234 checks (as of v8.3g).
+`python3 tests/run_tests.py <sections...>`. There are 236 checks (as of v8.3j).
 Run them in batches, each taking up to about 10 minutes:
 
 1. `fidelity`: since v8.3, the care pace (seconds per hunger and happy heart); the old v7 clock match is retired
@@ -56,7 +56,7 @@ Run them in batches, each taking up to about 10 minutes:
 5. `fly sprites yard`
 
 Other details:
-- `CUR_VER = 15` is the save version. `BASE14 = tests/baseline_v81b2.gba` is a save-version-14 build used for
+- `CUR_VER = 16` is the save version (v8.3j). `BASE14 = tests/baseline_v81b2.gba` is a save-version-14 build used for
   the save conversion test.
 - `budget` checks that busy screens stay under about 280,000 CPU cycles a frame. Text costs about 2k cycles per
   character, so cache static text in `SCRATCH_BG` and copy it each frame (see `garden_words` and `fly_words`).
@@ -395,6 +395,22 @@ Other details:
   **yard tree**: the trunk is shaded round (`BARK`, by each row's edges `_TROW`) and a branch hangs out over the yard
   (in the yard picture; sky pixels are locked to the clock, so a branch pixel takes a trunk index first). The swing
   only adds its rope knots now (its own branch is gone).
+- **v8.3j (stage 2): 17 new items** (14 pieces, 3 yard toys), all kind `KD` (no care boost), priced with their spot
+  (canopy bed 60, hammock 50, record player 60, dollhouse 65, star chart 45, dreamcatcher 40, string lights 45, wind
+  chimes 40, terrarium 55, sakura bonsai 50, seesaw 55, kiddie pool 60, birdhouse 50, gnome 45; top 30, balloon 30,
+  jack-in-the-box 35). Enum `IT_CANOPY..IT_GNOME` (decor) and `IT_TOP..IT_JACK` (toys) after `IT_FLOWERS`. Art is in
+  `gen/decor.py` (drawn where it stands; art entries 33-46, `decor_entry`: 33 + it - IT_CANOPY; toys `TOP`/`BALLOON`/
+  `JACK` in `T`, `TOY_TOP..TOY_JACK`), icons in `gen/icons.py`, the bag's 10x10 pictures `ART_N_*` in ext.c.
+  Their moving bits are cases in `draw_decor` (record, dollhouse windows at night, star chart, lights' wave, chimes,
+  terrarium, sakura petals, pool, birdhouse bird, gnome's lantern); the new toys in `draw_outside_extras` (the balloon
+  on its fence post, `BALLOON_X`). The canopy bed and hammock are `IS_BEDLIKE` (it sleeps on them, `HAM_FEET` for
+  the hammock, which rocks it; happy +1 in the morning). The toy box still needs the plain bed. The stand's second
+  spot is x 87 (the canopy's posts reach x 85) and the room poop by it (108,114).
+  **Save version 16**: a 12th part, `Ext2` (`G.ext2`): decor owned bits 32+ (`deco_owned`/`deco_own_set`), toy bits 8+
+  (`toy_owned`/`toy_own_set`), the shop's unlocks for pool entries 33-49 (`keep_has`/`keep_set`, reset per egg), and
+  room for the TV film. Old saves zero it first (before the other conversions). `SHOP_POOL` has `POOL_N` 50; a critter
+  still opens at most 27 (`grant_level` stops at 27). `G.bag_list` moved to the end of `State` (it's `IT_COUNT` long);
+  `bag_old[44]` keeps the old layout, which the tests' old-ROM conversions rely on.
 - **New good-side secret rules** (grown-up only, counted while `grown_now()`, reset by `secret_counts_reset()` when its
   grown-up days start): Sunpuff = an Oakhart in the yard with `PET_CLOCK` < 150 on 3 days (`Dex.yard`, the day marker
   in `Life.pad`; "BASKS IN THE MORNING SUN!"); Glimmer = a Dunerose with 8 fireflies in the lantern in one night

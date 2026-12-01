@@ -186,20 +186,25 @@ enum { IT_APPLE, IT_FISH, IT_CAKE, IT_CANDY, IT_SALAD, IT_PIZZA, IT_MILK, IT_COO
        IT_TOYBOX, IT_TV, IT_PORTRAIT, IT_MOBILE, IT_LANTERN, IT_SWING, IT_SANDBOX, IT_BIRDBATH, IT_GARDEN,
        IT_FRISBEE, IT_SPRINKLER, IT_PINWHEEL,
        IT_BEANBAG, IT_PIANO, IT_ARCADE, IT_FIREPLACE, IT_MIRROR, IT_GUITAR, IT_DISCO, IT_PLANE,
-       IT_TRAMPOLINE, IT_SLIDE, IT_POND, IT_FLOWERS, IT_COUNT };
+       IT_TRAMPOLINE, IT_SLIDE, IT_POND, IT_FLOWERS,
+       // v8.3j: the new pieces (just to look at: no care boost) and three new yard toys
+       IT_CANOPY, IT_HAMMOCK, IT_RECORD, IT_DOLLHOUSE, IT_STARCHART, IT_DREAM, IT_LIGHTS, IT_CHIMES, IT_TERRARIUM, IT_SAKURA,
+       IT_SEESAW, IT_KPOOL, IT_BIRDHOUSE, IT_GNOME, IT_TOP, IT_BALLOON, IT_JACK, IT_COUNT };
 #define N_FOODS 8
 #define N_CONSUMABLE 11
-#define IS_TOY(i) (((i)>=IT_BALL && (i)<=IT_BUBBLES) || ((i)>=IT_FRISBEE && (i)<=IT_PINWHEEL))
-#define IS_DECOR(i) (((i)>=IT_BED && (i)<=IT_GARDEN) || (i)>=IT_BEANBAG)
-#define TOYBIT(i) ((i)<=IT_BUBBLES? (i)-IT_BALL : (i)-IT_FRISBEE+3)
-#define DECOBIT(i) ((i)-IT_BED)
+#define IS_TOY(i) (((i)>=IT_BALL && (i)<=IT_BUBBLES) || ((i)>=IT_FRISBEE && (i)<=IT_PINWHEEL) || ((i)>=IT_TOP && (i)<=IT_JACK))
+#define IS_DECOR(i) (((i)>=IT_BED && (i)<=IT_GARDEN) || ((i)>=IT_BEANBAG && (i)<=IT_GNOME))
+#define TOYBIT(i) ((i)<=IT_BUBBLES? (i)-IT_BALL : (i)<=IT_PINWHEEL? (i)-IT_FRISBEE+3 : (i)-IT_TOP+6)   // (v8.3j: 6-8 kept in Ext2)
+#define DECOBIT(i) ((i)-IT_BED)                                                                         // (v8.3j: 30-43 kept in Ext2)
+#define IS_BEDLIKE(i) ((i)==IT_BED || (i)==IT_CANOPY || (i)==IT_HAMMOCK)   // v8.3j: it sleeps on these and wakes up happy
 // decor spots: 0 floor left, 1 floor right, 2 wall, 3 ceiling, 4 yard by the tree, 5 yard by the house
 // v8.3: the room's themed spots. 0 under the window (bed, beanbag), 1 under the picture (radio, TV, piano, arcade,
 // fireplace), 2 the wall, 3 the ceiling, 4-5 the yard, 6 the right-hand corner (fishbowl, plant), 7 the bed's foot
 // (the toy box). Spots 0-5 are Deco.slot; 6 is Deco.pad and 7 a flag (More.pad1 bit 3): no change to the save.
 #define N_SLOTS 8
 #define SLOT_TOY 7
-static const u8 SLOT_OF[30]={0,6,6,1,2,2, 7,1,2,3,3, 4,4,5,5, 0xFF,0xFF,0xFF, 0,1,1,1,2,2,3,3,4,4,5,5};
+static const u8 SLOT_OF[44]={0,6,6,1,2,2, 7,1,2,3,3, 4,4,5,5, 0xFF,0xFF,0xFF, 0,1,1,1,2,2,3,3,4,4,5,5,
+  0,0,1,1,2,2,3,3,6,6,4,4,5,5};   // (v8.3j: canopy hammock, record dollhouse, star chart dreamcatcher, lights chimes, terrarium sakura, seesaw pool, birdhouse gnome)
 #define DECOR_SLOT(i) (SLOT_OF[(i)-IT_BED])
 #define DECOR_SLOT_OK(i) (IS_DECOR(i)? DECOR_SLOT(i) : 0)
 #define YARD_SLOT(s) ((s)==4 || (s)==5)
@@ -282,6 +287,24 @@ static const char ART_MOBILE[] =
 static const char ART_LANTERN[] =
   "....o....."  "...ooo...."  "..oRRRo..."  ".oRYRYRo.."  ".oRYRYRo.."
   ".oRYRYRo.."  "..oRRRo..."  "...ooo...."  "....y....."  "....y.....";
+// v8.3j: the new items' little 10x10 pictures (the bag's rows)
+static const char ART_N_CANOPY[] = "oPPPPPPPPo" "opPpPpPpPo" "o.p....p.o" "o.p....p.o" "obbbbbbbbo" "owwbllllbo" "ollllllllo" "ollllllllo" "oooooooooo" "ob......bo";
+static const char ART_N_HAMMOCK[] = ".........." "b........b" "bo......ob" "b.o....o.b" "b.rr..uu.b" "b..ryyu..b" "b...oo...b" "b........b" "bbbbbbbbbb" "..........";
+static const char ART_N_RECORD[] = ".yyy......" "yoooy....." "yo.oy....." ".yyyy....." "...yy....." "....yy...." "..ooooooo." ".oRRRRRRRo" ".oRRRRRRRo" ".ooooooooo";
+static const char ART_N_DOLLHOUSE[] = "....tt.bb." "...ttttbb." "..tttttt.." ".tttttttt." ".pppppppp." ".pyypyypp." ".pyypyypp." ".pppppppp." ".plppyypp." ".oooooooo.";
+static const char ART_N_STARCHART[] = "yyyyyyyyyy" "yUUUUUUUUy" "yUwUUUUwUy" "yUUsUUsUUy" "yUUUwsUUUy" "yUsUUUUUUy" "yUwUUUwUUy" "yUUUUUUyUy" "yUUUUUUUUy" "yyyyyyyyyy";
+static const char ART_N_DREAM[] = "...bbbb..." "..b.cc.b.." ".b.c..c.b." ".bc.uu.cb." ".b.c..c.b." "..b.cc.b.." "...bbbb..." "..k..k..k." "..w..l..w." "..w..l..w.";
+static const char ART_N_LIGHTS[] = ".........." ".........." "kkkkkkkkkk" "k..k..k..k" "r..y..g..u" "r..y..g..u" ".........." ".........." ".........." "..........";
+static const char ART_N_CHIMES[] = "....o....." "..bbbbbb.." "..s.s.s.s." "..s.s.s.s." "..s.s.s.s." "....s.s..." "....s.s..." ".....o...." "....ggg..." ".....g....";
+static const char ART_N_TERRARIUM[] = "...oooo..." "..oLLLLo.." ".oLLLLLLo." ".oLgLLgLo." ".oLggLgLo." ".oggmmggo." ".obbbbbbo." ".oooooooo." "..b....b.." "..b....b..";
+static const char ART_N_SAKURA[] = "..pp..pp.." ".pwpp.pwp." ".ppppppp.." "..ppBpp..." "....B....." "...BB....." "....B....." ".uuuuuuuu." ".UUUUUUUU." "..b....b..";
+static const char ART_N_SEESAW[] = ".........." "........u." "......rru." "....rrr..." "..rrr....." "rrr.yy...." "u..yyyy..." "..yyyyyy.." ".........." "..........";
+static const char ART_N_KPOOL[] = ".........." ".........." "..swswsw.." ".sLLLLLLs." "wLLLyLLLLw" "sLLLLLLLLs" ".wswswsws." ".swswswsw." ".........." "..........";
+static const char ART_N_BIRDHOUSE[] = "....rr...." "...rrrr..." "..rrrrrr.." "..cccccc.." "..cccocc.." "..cccccc.u" "....bb..uu" "....bb...." "....bb...." "....bb....";
+static const char ART_N_GNOME[] = "....r....." "...rr....." "...rrr...." "..rrrr...." "..nnnn...." "..wwww...." ".uuwwuu..." ".uuuuuu.rr" "..bb.bb.c." "..........";
+static const char ART_N_TOP[] = ".........." "....b....." "..yyyyyy.." ".ryryryry." "..ryryry.." "...ryry..." "....ry...." "....o....." ".........." "..........";
+static const char ART_N_BALLOON[] = "...rrr...." "..rrwrr..." "..rrrrr..." "..rrrrr..." "...rrr...." "....r....." "....k....." ".....k...." "....k....." "....k.....";
+static const char ART_N_JACK[] = "..YcccY..." "..ccrcc..." "...ccc...." "..wtwtw..." "....k....." "...k......" "lllllll..." "llyllll..." "lllllll..." "oooooooo..";
 static const char ART_SWING[] =
   "oooooooooo"  ".o......o."  ".o......o."  ".o......o."  ".o......o."
   ".o......o."  ".o......o."  "nnnnnnnnnn"  "nBBBBBBBBn"  "..........";
@@ -387,6 +410,24 @@ static const Item ITEMS[IT_COUNT] = {
   {"SLIDE",    "YARD: ZOOM DOWN THE SLIDE",65,0,0,0,0, ART_SLIDE},
   {"POND",     "YARD: CATCH A FREE FISH",  70,0,0,0,0, ART_POND},
   {"FLOWERBED","YARD: BUTTERFLIES VISIT",   45,0,0,0,0, ART_FLOWERS},
+  // v8.3j: the new pieces, priced with the others of their spot (the low end); all just to look at
+  {"CANOPY BED","DECOR: A BED FIT FOR A KING", 60,0,0,0,0, ART_N_CANOPY},
+  {"HAMMOCK",  "DECOR: A SWAYING BED",       50,0,0,0,0, ART_N_HAMMOCK},
+  {"RECORD PLAYER","DECOR: OLD-TIME MUSIC",  60,0,0,0,0, ART_N_RECORD},
+  {"DOLLHOUSE","DECOR: SOMEONE LIVES HERE!",  65,0,0,0,0, ART_N_DOLLHOUSE},
+  {"STAR CHART","DECOR: THE NIGHT SKY",       45,0,0,0,0, ART_N_STARCHART},
+  {"DREAMCATCHER","DECOR: SWEET DREAMS",      40,0,0,0,0, ART_N_DREAM},
+  {"STRING LIGHTS","CEILING: TWINKLE TWINKLE",45,0,0,0,0, ART_N_LIGHTS},
+  {"WIND CHIMES","CEILING: A GENTLE TINKLE",  40,0,0,0,0, ART_N_CHIMES},
+  {"TERRARIUM","DECOR: A TINY GARDEN",         55,0,0,0,0, ART_N_TERRARIUM},
+  {"SAKURA BONSAI","DECOR: A BLOSSOMING TREE",50,0,0,0,0, ART_N_SAKURA},
+  {"SEESAW",   "YARD: UP AND DOWN!",          55,0,0,0,0, ART_N_SEESAW},
+  {"KIDDIE POOL","YARD: A SPLASHY POOL",      60,0,0,0,0, ART_N_KPOOL},
+  {"BIRDHOUSE","YARD: A HOME FOR A BIRD",     50,0,0,0,0, ART_N_BIRDHOUSE},
+  {"GARDEN GNOME","YARD: A FRIEND BY THE FENCE",45,0,0,0,0, ART_N_GNOME},
+  {"SPINNING TOP","YARD TOY: SPIN AND WOBBLE",30,0,0,0,0, ART_N_TOP},
+  {"BALLOON",  "YARD TOY: TIED TO THE FENCE",30,0,0,0,0, ART_N_BALLOON},
+  {"JACK-IN-THE-BOX","YARD TOY: POP!",       35,0,0,0,0, ART_N_JACK},
 };
 
 // v8: every item belongs to one kind of care; using it gives that kind a small boost (shown in the shop and bag)
@@ -405,7 +446,8 @@ static const u8 ITEM_KIND[IT_COUNT]={
   KP,KP,KD,KD,KR,KP,KP,KC,KO,                   // toybox tv portrait mobile lantern swing sandbox birdbath garden
   KP,KC,KO,                                     // frisbee sprinkler pinwheel
   KR,KP,KP,KR,KC,KP,KP,KD,                      // beanbag piano arcade fireplace mirror guitar disco plane
-  KP,KP,KF,KO };                                // trampoline slide pond flowerbed
+  KP,KP,KF,KO,                                  // trampoline slide pond flowerbed
+  KD,KD,KD,KD,KD,KD,KD,KD,KD,KD,KD,KD,KD,KD, KD,KD,KD };   // v8.3j: the new pieces and toys (just to look at)
 // v8.1: the journal's COLLECTION - every item, in the order the shop's kinds come in. A page opens for good the
 // first time one is bought (More.found0/1, one bit per item).
 #define JT_ITEMS 2
@@ -419,7 +461,10 @@ static const u8 COL_ORDER[IT_COUNT]={ IT_APPLE,IT_FISH,IT_CAKE,IT_CANDY,IT_SALAD
   IT_BALL,IT_KITE,IT_BUBBLES,IT_FRISBEE,IT_SPRINKLER,IT_PINWHEEL,
   IT_BED,IT_FISHBOWL,IT_TOYBOX,IT_BEANBAG,IT_PIANO, IT_PLANT,IT_RADIO,IT_TV,IT_ARCADE,IT_FIREPLACE, IT_CLOCK,IT_BOOKS,IT_PORTRAIT,IT_MIRROR,IT_GUITAR,
   IT_MOBILE,IT_LANTERN,IT_DISCO,IT_PLANE,
-  IT_SWING,IT_SANDBOX,IT_TRAMPOLINE,IT_SLIDE, IT_BIRDBATH,IT_GARDEN,IT_POND,IT_FLOWERS };
+  IT_SWING,IT_SANDBOX,IT_TRAMPOLINE,IT_SLIDE, IT_BIRDBATH,IT_GARDEN,IT_POND,IT_FLOWERS,
+  // v8.3j: the new items, after the old (a collection page each)
+  IT_TOP,IT_BALLOON,IT_JACK, IT_CANOPY,IT_HAMMOCK,IT_RECORD,IT_DOLLHOUSE,IT_STARCHART,IT_DREAM,IT_LIGHTS,IT_CHIMES,
+  IT_TERRARIUM,IT_SAKURA,IT_SEESAW,IT_KPOOL,IT_BIRDHOUSE,IT_GNOME };
 static const char *const COL_TEXT[IT_COUNT]={
   "A CRISP SNACK.|HUNGER +1, WEIGHT +1.|A GARDEN IN THE YARD|GROWS ONE FREE A DAY.",
   "A HEARTY MEAL.|HUNGER +2, WEIGHT +1.|A POND IN THE YARD|CATCHES ONE A DAY.",
@@ -464,7 +509,25 @@ static const char *const COL_TEXT[IT_COUNT]={
   "BOUNCE BOUNCE!|BOUNCING COUNTS AS|PLAY.",
   "ZOOM DOWN!|SLIDING COUNTS AS|PLAY.",
   "CATCHES ONE FREE|FISH A DAY (WHILE|THE BAG HAS ROOM),|AND HUNGER +1.",
-  "BUTTERFLIES VISIT.|CHASING THEM COUNTS|AS TIME WITH PLANTS." };
+  "BUTTERFLIES VISIT.|CHASING THEM COUNTS|AS TIME WITH PLANTS.",
+  // v8.3j: the new items
+  "A GRAND BED WITH A|CANOPY AND DRAPES.|IT SLEEPS ON IT AND|WAKES UP HAPPY +1.",
+  "A STRIPY HAMMOCK.|IT ROCKS ITSELF TO|SLEEP IN IT AND|WAKES UP HAPPY +1.",
+  "AN OLD WIND-UP|RECORD PLAYER. NOTES|FLOAT UP WHILE IT|PLAYS.",
+  "A LITTLE PINK HOUSE.|SOMEONE TINY LIVES|IN IT, AND WAVES|NOW AND THEN.",
+  "THE NIGHT SKY IN A|FRAME. ITS STARS|TWINKLE AFTER DARK.",
+  "A HOOP OF WEB AND|FEATHERS, TO CATCH|ONLY SWEET DREAMS.",
+  "COLOURED BULBS THAT|GLOW IN TURN, LIKE|A LITTLE WAVE.",
+  "SILVER TUBES THAT|TINKLE IN A BREEZE.",
+  "A TINY GARDEN UNDER|GLASS, WITH MOSS,|FERNS AND A SNAIL|SHELL.",
+  "A LITTLE CHERRY TREE|IN BLOSSOM. NOW AND|THEN A PETAL DRIFTS|DOWN.",
+  "UP AND DOWN! A|SEESAW BY THE TREE.",
+  "A PUFFY STRIPED POOL|WITH A RUBBER DUCK.",
+  "A HOUSE ON A POLE.|A BLUEBIRD MOVES IN|AND HOPS IN AND OUT.",
+  "A JOLLY GNOME WITH A|LANTERN THAT GLOWS|AT NIGHT.",
+  "TAKE IT TO THE YARD.|IT SPINS AND SPINS,|THEN WOBBLES OVER.",
+  "TAKE IT TO THE YARD.|IT'S TIED TO THE|FENCE AND BOBS IN|THE BREEZE.",
+  "TAKE IT TO THE YARD.|TURN THE HANDLE AND|... POP!" };
 static const char ART_COIN[] = "..ooo.." ".oyyyo." "oyywyyo" "oyywyyo" "oyywyyo" ".oyyyo." "..ooo..";
 static const char ART_HEART[] = ".rr.rr." "rrwrrrr" "rrrrrrr" ".rrrrr." "..rrr.." "...r...";
 static const char ART_SPARK[] = "..w.." "....." "w.y.w" "....." "..w..";
@@ -648,6 +711,9 @@ typedef struct { u8 stage, kind, col2, left, flags, pday; } Patch;   // stage 0 
   // flags: 1 watered tonight, 2 missed a night; col2: a twinglow's two colours (low/high nibble); pday: the night it was planted
 typedef struct { s16 x,y; s8 vx,vy; u8 k,t,live,wait,turn,pad; } Fly;   // v8.1: one firefly (x,y in 1/16 px)
 typedef struct { Patch p[3]; u8 seeds, vis_day, vis_n, news; u8 vis[3], ok; u32 found; u16 blooms, visits; u16 spare[6]; } Garden;
+// v8.3j (save version 16): what no longer fit - decor owned past 32 (DECOBIT 32-43), the toys past 8 (TOYBIT 8), the
+// shop's unlocks past 33 (pool entries 33-49; reset with each egg like Keep), and room for the TV film (stage 4)
+typedef struct { u32 owned_hi; u32 keep_hi; u8 toys_hi, film_part, film_flags, film_day; u16 film_pos, film_loop; u8 spare[20]; } Ext2;
   // found: bits 0-8 the flowers (GK_*), 9-18 the visitors - kept forever, like the journal
 
 #define SPR_MAX 40   /* v8.3: 15 yard fireflies take 30 */
@@ -668,7 +734,7 @@ typedef struct {
   s32 bx, by, bvx, bvy;
   Obj bub[4];
   // shop/bag
-  u8 stock[5]; u8 bag_list[IT_COUNT]; u8 bag_n, bag_top, eat_item;
+  u8 stock[5]; u8 bag_old[44]; u8 bag_n, bag_top, eat_item;   // (bag_old: v8.3j moved the bag's list to the end of State, as IT_COUNT grew; the layout stays)
   // minigame
   u8 game, phase, rating, stun;
   s32 score, timer, px, pvy, py, spawn, round, guess, look, reveal, lastv, lastx;
@@ -738,6 +804,8 @@ typedef struct {
   u8 fb_t, fb_pad[3];               // v8.3e: Fluffbud's seeds: frames since they lifted off (0 = none in the air)
   u8 gclean, gc_pad[3];             // v8.3f: the night yard's CLEAN UP wave: its frame (0 = none)
   s16 zz_dx, zz_dy;                 // v8.3f: asleep on its bed, how far the Zs move with it (orig_render.c reads them)
+  Ext2 ext2;                        // v8.3j: saved (part 11)
+  u8 bag_list[IT_COUNT];            // v8.3j: the bag's rows (it was sized by IT_COUNT where bag_old is)
 #define GCLEAN_END 72                 // (frames the wave lasts)
 } State;
 
@@ -1052,8 +1120,8 @@ static void add_coins(int n){ if(n>0) G.jr.coins+=(u32)n; int c=G.ext.coins+n; i
 #define SAVE_MAGIC   0x38534B43u /* "CKS8" */
 #define SRAM_SAVE2_A 0x0E001000u   /* v12: the journal no longer fits in 512 bytes, so the save moved here */
 #define SRAM_SAVE2_B 0x0E002000u
-#define SAVE_VERSION 15
-#define SAVE_PARTS   11
+#define SAVE_VERSION 16
+#define SAVE_PARTS   12
 #define SAVE_HDR     16
 static u8 *save_part(int i,u32 *n){
   switch(i){ case 0: *n=sizeof(Ext);   return (u8*)&G.ext;
@@ -1066,9 +1134,10 @@ static u8 *save_part(int i,u32 *n){
              case 7: *n=sizeof(Names); return (u8*)&G.names;
              case 8: *n=sizeof(Journal); return (u8*)&G.jr;
              case 9: *n=sizeof(More); return (u8*)&G.more;
-             default: *n=sizeof(Garden); return (u8*)&G.gdn; }
+             case 10: *n=sizeof(Garden); return (u8*)&G.gdn;
+             default: *n=sizeof(Ext2); return (u8*)&G.ext2; }
 }
-static u32 save_size_v(int ver){ u32 t=SAVE_HDR+4, n; int parts= ver>=15? 11 : ver>=14? 10 : ver>=12? 9 : ver>=11? 8 : ver>=10? 7 : ver>=9? 6 : 5; for(int i=0;i<parts;i++){ save_part(i,&n); t+=n; } return t; }
+static u32 save_size_v(int ver){ u32 t=SAVE_HDR+4, n; int parts= ver>=16? 12 : ver>=15? 11 : ver>=14? 10 : ver>=12? 9 : ver>=11? 8 : ver>=10? 7 : ver>=9? 6 : 5; for(int i=0;i<parts;i++){ save_part(i,&n); t+=n; } return t; }
 static u32 save_size(void){ return save_size_v(SAVE_VERSION); }
 static void save_all(void){
   u32 seq=G.save_seq+1, size=save_size(), h=0x5EED, o=0, n;
@@ -1083,7 +1152,7 @@ static void save_all(void){
 }
 static u32 rd32s(volatile u8 *s){ return s[0]|(s[1]<<8)|(s[2]<<16)|((u32)s[3]<<24); }
 static int save_valid(volatile u8 *s,u32 *seq){   // returns the block's version (8, 9 or 10), 0 if it is not a good save
-  int ver=s[4]|(s[5]<<8); if(ver<8 || ver>15) return 0;
+  int ver=s[4]|(s[5]<<8); if(ver<8 || ver>16) return 0;
   u32 size=save_size_v(ver);
   if(rd32s(s)!=SAVE_MAGIC || (u32)(s[6]|(s[7]<<8))!=size) return 0;
   u32 h=0x5EED; for(u32 i=0;i<size-4;i++) h=h*31+s[i];
@@ -1095,7 +1164,7 @@ static int load_pair(u32 A,u32 B){
   if(!va && !vb) return 0;
   int useb = vb && (!va || (s32)(sb-sa)>0);
   volatile u8 *s=(volatile u8*)(useb? B : A); u32 o=SAVE_HDR, n;
-  int ver= useb? vb : va, parts= ver>=15? 11 : ver>=14? 10 : ver>=12? 9 : ver>=11? 8 : ver>=10? 7 : ver>=9? 6 : 5;
+  int ver= useb? vb : va, parts= ver>=16? 12 : ver>=15? 11 : ver>=14? 10 : ver>=12? 9 : ver>=11? 8 : ver>=10? 7 : ver>=9? 6 : 5;
   for(int k=0;k<parts;k++){ u8 *p=save_part(k,&n); for(u32 i=0;i<n;i++) p[i]=s[o++]; }
   G.save_seq= useb? sb : sa;
   return ver;
@@ -1154,12 +1223,15 @@ static int deco_get(int s); static void deco_set(int s,int it); static int deco_
 static int decor_entry(int it){
   if(it==IT_PLANT){ int g=(u8)((u8)G.ext.day - G.deco.plant_day); return g>=2? 31 : g==1? 30 : 2; }
   if(it==IT_BED && deco_get(SLOT_TOY)!=0xFF) return 32;   // v8.3: the bed with the toy box at its foot
+  if(it>=IT_CANOPY) return 33+it-IT_CANOPY;               // v8.3j: the new pieces (entries 33-46)
   return it-IT_BED;
 }
 // v8.2b: the pinwheel, the sprinkler and the resting frisbee stand here, in the free strip between the first two
 // moonflower patches (x 80 and 132), clear of every decor piece (by the tree: up to x 88; by the house: from x 168)
 #define TOY_X 108
-static int toy_of(int it){ return it==IT_BALL? TOY_BALL : it==IT_KITE? TOY_KITE : it==IT_FRISBEE? TOY_FRISBEE : it==IT_SPRINKLER? TOY_SPRINKLER : it==IT_PINWHEEL? TOY_PINWHEEL : -1; }
+#define BALLOON_X 136   // v8.3j: the balloon's fence post
+static int toy_of(int it){ return it==IT_BALL? TOY_BALL : it==IT_KITE? TOY_KITE : it==IT_FRISBEE? TOY_FRISBEE : it==IT_SPRINKLER? TOY_SPRINKLER : it==IT_PINWHEEL? TOY_PINWHEEL :
+  it==IT_TOP? TOY_TOP : it==IT_BALLOON? TOY_BALLOON : it==IT_JACK? TOY_JACK : -1; }
 static int deco_get(int s){
   if(s<6) return G.deco.slot[s];
   if(s==6) return G.deco.pad;
@@ -1169,6 +1241,11 @@ static void deco_set(int s,int it){
   else if(s==6) G.deco.pad=(u8)it;
   else G.more.pad1= it==0xFF? (u8)(G.more.pad1&~8) : (u8)(G.more.pad1|8); }
 static int deco_has(int it){ return IS_DECOR(it) && deco_get(DECOR_SLOT(it))==it; }
+// v8.3j: owned decor and toys, wherever their bit is kept (Deco.owned / Ext.toys, then Ext2)
+static int deco_owned(int it){ int b=DECOBIT(it); return b<32? (int)((G.deco.owned>>b)&1u) : (int)((G.ext2.owned_hi>>(b-32))&1u); }
+static void deco_own_set(int it){ int b=DECOBIT(it); if(b<32) G.deco.owned|=1u<<b; else G.ext2.owned_hi|=1u<<(b-32); }
+static int toy_owned(int it){ int b=TOYBIT(it); return b<8? (G.ext.toys>>b)&1 : (G.ext2.toys_hi>>(b-8))&1; }
+static void toy_own_set(int it){ int b=TOYBIT(it); if(b<8) G.ext.toys|=(u8)(1<<b); else G.ext2.toys_hi|=(u8)(1<<(b-8)); }
 static const u8 SLOT_BAND[7]={208,220,232,244,208,220,196};   // (6: 196-207, free indoors: the room has 52 colours)
 static void decor_palettes(int night){
   int yard=G.bgx_yard;
@@ -1604,12 +1681,14 @@ static void init_once(void){
   G.magic=G_MAGIC;
   G.rng = (*(volatile u32*)0x03000000) ^ 0x9E3779B9u ^ FRAMES; if(!G.rng) G.rng=1;
   { int ver=load_all();
+    if(ver<16) memset(&G.ext2,0,sizeof(Ext2));   // (v16: Ext2 starts empty - before the older conversions, which may fill it)
     if(!ver){ ext_load(); life_load(); deco_load(); album_load(); dex_load(); }   // a v7 save: convert once
     if(ver<9) care_from_v8();
     if(ver<10) keep_from_v9();
     if(ver<12) journal_from_album();
     if(ver==12){ G.jr.wonders=0; for(int i=0;i<G.jr.n;i++) if(((G.jr.s[i].info>>2)&3)==1) G.jr.wonders++; }   // v12 kept the longest life here
-    if(ver<15){ garden_reset(); save_all(); } }   // (v14: More starts empty; v15: a garden with three seeds)
+    if(ver<15){ garden_reset(); save_all(); }    // (v14: More starts empty; v15: a garden with three seeds)
+    if(ver<16) save_all(); }
   if(!G.more.found_ok) found_init();
   deco_migrate();
   G.last_clock = PET_CLOCK; G.tune=0xFF;
@@ -1643,7 +1722,7 @@ static void go_outside(void){
   else set_msg_name(" IS OUTSIDE!");
 }
 static void go_inside(const char *suffix){ G.outside=0; G.bg_state=0; sfx(0,SEQ_DOOR); if(suffix) set_msg_name(suffix); }
-static int toy_on(int it){ return G.ext.active_toy==it && (G.ext.toys&(1<<TOYBIT(it))); }
+static int toy_on(int it){ return G.ext.active_toy==it && toy_owned(it); }
 static void care_play(int pts);
 static void outside_play(int weight){
   PET[P_CALL]=0;
@@ -1736,7 +1815,7 @@ static void yard_poops(void){   // back (y 104), middle right (116), middle left
 // v8.3: the room's poops are ours too, in 2.5D like the yard's: front by the rug's edge, two in the middle, a small
 // one at the back of the floor (it starts at y 101). Every indoor floor piece covers x 3-50 or x 192-240 (mapped by
 // placing each one), the bed x 19-71 and the jar's stand at most x 88, so these spots never overlap them. Drawn into the background: the critter stands in front.
-static const u8 RP_X[4]={116,160,101,136}, RP_Y[4]={131,117,114,108}, RP_SZ[4]={0,1,1,2};
+static const u8 RP_X[4]={116,160,108,136}, RP_Y[4]={131,117,114,108}, RP_SZ[4]={0,1,1,2};
 static void room_poops(void){ poops_at(PET[P_POOP], RP_X, RP_Y, RP_SZ); }
 static void garden_draw(int glow);
 static void draw_outside_extras(void){
@@ -1770,6 +1849,11 @@ static void draw_outside_extras(void){
     int f=(int)(G.sky_t>>2)&1, cx=TOY_X, cy=98;
     toy_draw(TOY_PINWHEEL,f,cx,cy);
   }
+  // v8.3j: the new toys (just to look at): the top spins, then wobbles over and rests; the jack-in-the-box pops up now
+  // and then; the balloon is tied to a fence post and bobs in the breeze
+  if(toy_on(IT_TOP)){ int p=(int)((G.sky_t>>2)%40u); toy_draw(TOY_TOP, p<30? (int)((G.sky_t>>1)%3u) : 3, TOY_X, 124); }
+  if(toy_on(IT_JACK)){ int p=(int)((G.sky_t>>2)%48u); toy_draw(TOY_JACK, p<36? 0 : p<38? 1 : 2, TOY_X, 124); }
+  if(toy_on(IT_BALLOON)) toy_draw(TOY_BALLOON,(int)(G.sky_t>>4)&3,BALLOON_X,74);
 }
 
 // ================================================================== DECOR (inside)
@@ -1796,6 +1880,7 @@ static int xfx(int e,int x){ const s16 *f=DEC_XF[e]; return f[2]+(x-f[0])*f[4]/4
 static int xfy(int e,int y){ const s16 *f=DEC_XF[e]; return f[3]+(y-f[1])*f[4]/4; }
 static void xfill(int e,int x,int y,int w,int h,int c){ int k=DEC_XF[e][4]; int W=w*k/4, H=h*k/4; fill(xfx(e,x),xfy(e,y),W<1?1:W,H<1?1:H,c); }
 static void xpset(int e,int x,int y,int c){ pset(xfx(e,x),xfy(e,y),c); }
+static const s8 SINE16[16]={0,3,6,7,8,7,6,3,0,-3,-6,-7,-8,-7,-6,-3};
 static void draw_decor(int anim){
   for(int s=0;s<7;s++){
     if(YARD_SLOT(s)!=G.outside) continue;
@@ -2063,6 +2148,42 @@ static void draw_decor(int anim){
           pset(bx,by,C_OUTLINE); pset(bx,by+1,C_OUTLINE);
         }
         break; }
+      // ---- v8.3j: the new pieces (their still art is pre-drawn; these are the moving bits)
+      case IT_RECORD: {                                  // the record's shine goes round
+        int k=(int)(G.sky_t>>2)&15; pset(184+(SINE16[(k+4)&15]*7)/8, 84+SINE16[k]/8, C_GRAY); break; }
+      case IT_DOLLHOUSE:                                 // its windows glow at night
+        if(is_night()){ static const u8 WX[3]={173,191,191}, WY[3]={86,86,97};
+          for(int i=0;i<3;i++){ fill(WX[i],WY[i],2,4,C_ORANGE); fill(WX[i]+3,WY[i],2,4,C_ORANGE); } }
+        break;
+      case IT_STARCHART: {                               // its stars twinkle
+        static const u8 SX[8]={131,136,141,146,144,134,139,129}, SY[8]={42,45,41,46,52,55,50,49};
+        for(int i=0;i<8;i++){ int on=(((G.sky_t>>3)+i*3)&7)==0; if(on){ pset(SX[i],SY[i],C_WHITE); pset(SX[i]-1,SY[i],C_PALEYEL); pset(SX[i]+1,SY[i],C_PALEYEL); } }
+        break; }
+      case IT_DREAM:                                     // a bead catches the light now and then
+        if(((G.sky_t>>4)&7)==0) pset(138,43,C_WHITE);
+        break;
+      case IT_LIGHTS: {                                  // a wave of light runs along the string, bulb by bulb
+        static const u8 LX[6]={88,94,100,106,112,118}, LY[6]={33,35,34,31,33,35};
+        int w=(int)(G.sky_t>>3)%6;
+        for(int i=0;i<6;i++){ int d=(i-w+6)%6; int x=LX[i], y=LY[i];
+          if(d==0){ pset(x,y-1,C_WHITE); pset(x,y,C_WHITE); pset(x-2,y,C_PALEYEL); pset(x+2,y,C_PALEYEL); pset(x,y+3,C_PALEYEL); }
+          else if(d==1) pset(x,y,C_PALEYEL); }
+        break; }
+      case IT_CHIMES: { int k=(int)(G.sky_t>>2)%24; if(k<16) pset(101,41+k,C_WHITE); break; }   // a glint runs down a tube
+      case IT_TERRARIUM: { int k=(int)(G.sky_t>>3)%14; pset(231,77+k,C_WHITE); break; }       // a drop slides down the glass
+      case IT_SAKURA: {                                  // petals drift down
+        for(int i=0;i<2;i++){ int t=(int)((G.sky_t+i*70)%140u); int x=210+i*14+SINE16[(t>>3)&15]/3, y=64+t/5;
+          if(y<97) pset(x,y,C_PINK); }
+        break; }
+      case IT_KPOOL: {                                   // ripples on the water
+        int k=(int)(G.sky_t>>3)&7; pset(44+k*2,98,C_WHITE); pset(58-k,100,C_WHITE); break; }
+      case IT_BIRDHOUSE: {                               // the bluebird comes and goes
+        int p=(int)(G.sky_t>>5)%6;
+        if(p<4){ int x=191, y=72-(p==1); fill(x,y,4,3,C_BLUE); fill(x+3,y-2,2,2,C_BLUE); pset(x+5,y-1,C_ORANGE); pset(x+3,y-2,C_OUTLINE); }
+        break; }
+      case IT_GNOME:                                     // the lantern flickers at night
+        if(is_night()){ int f=(int)(G.sky_t>>2)&3; fill(176,103,3,3, f==0? C_GOLD : C_ORANGE); if(f==1) pset(177,104,C_WHITE); }
+        break;
     }
   }
   if(anim && G.fx_t){
@@ -2073,17 +2194,23 @@ static void draw_decor(int anim){
     else if(s==SLOT_TOY){ x=45; y=106; }                // v8.3: the toy box, at the bed's foot
     else { const u8 *b=DEC_BOX[decor_entry(it)]; x=b[0]+b[2]/2; y=b[1]-2; }   // v8.3: just over the piece, wherever it stands
     if(it==IT_RADIO || it==IT_PIANO || it==IT_GUITAR) { note_icon(x-6+(k>>3),y-k/3); note_icon(x+8-(k>>3),y-8-k/3); }
-    else if(it==IT_BED || it==IT_BOOKS || it==IT_PORTRAIT || it==IT_SWING || it==IT_BEANBAG || it==IT_FIREPLACE || it==IT_TRAMPOLINE) art(ART_HEART,7,6,x,y-k/3,1,7);
+    else if(it==IT_RECORD || it==IT_CHIMES){ note_icon(x-6+(k>>3),y-k/3); note_icon(x+8-(k>>3),y-8-k/3); }   // v8.3j: notes only while it plays
+    else if(IS_BEDLIKE(it) || it==IT_BOOKS || it==IT_PORTRAIT || it==IT_SWING || it==IT_BEANBAG || it==IT_FIREPLACE || it==IT_TRAMPOLINE || it==IT_SEESAW) art(ART_HEART,7,6,x,y-k/3,1,7);
     else if(it==IT_FISHBOWL){ ring(x+4,y-k/3,2,C_WHITE); ring(x-4,y-6-k/4,1,C_WHITE); }
     else art(ART_SPARK,5,5,x,y-k/3,1,5);
   }
 }
-static const char *DECOR_MSG[30]={" BOUNCES ON THE BED!"," WATCHES THE FISH."," SNIFFS THE FLOWERS."," DANCES TO THE MUSIC!",0," READS A BOOK.",
+static const char *DECOR_MSG[44]={" BOUNCES ON THE BED!"," WATCHES THE FISH."," SNIFFS THE FLOWERS."," DANCES TO THE MUSIC!",0," READS A BOOK.",
   " PLAYS WITH ITS TOYS!"," WATCHES CARTOONS!"," ADMIRES ITS PORTRAIT."," WATCHES THE MOBILE SPIN."," FEELS ALL COZY.",
   " SWINGS ON THE SWING!"," BUILDS A SANDCASTLE!"," WATCHES THE BIRDS."," PICKED AN APPLE!", 0,0,0,
   " FLOPS ON THE BEANBAG!"," PLAYS THE PIANO!"," PLAYS ARCADE GAMES!"," WARMS UP BY THE FIRE."," MAKES FACES IN THE MIRROR!",
   " STRUMS THE GUITAR!"," DANCES UNDER THE DISCO BALL!"," WATCHES THE PLANE FLY."," BOUNCES ON THE TRAMPOLINE!",
-  " ZOOMS DOWN THE SLIDE!"," CAUGHT A FISH!"," CHASES BUTTERFLIES!"};
+  " ZOOMS DOWN THE SLIDE!"," CAUGHT A FISH!"," CHASES BUTTERFLIES!",
+  // v8.3j
+  " FLOPS ON THE CANOPY BED!"," SWAYS IN THE HAMMOCK."," LISTENS TO A RECORD!"," PEEKS IN THE DOLLHOUSE!",
+  " LOOKS FOR THE STARS."," WATCHES THE FEATHERS."," WATCHES THE LIGHTS TWINKLE."," RINGS THE WIND CHIMES!",
+  " PEEKS INTO THE TERRARIUM."," SNIFFS THE BLOSSOMS."," RIDES THE SEESAW!"," SPLASHES IN THE POOL!",
+  " WATCHES THE BLUEBIRD."," WAVES AT THE GNOME!"};
 static void decor_boost(int it){   // v8: what using a piece does for its kind of care
   switch(ITEM_KIND[it]){
     case KP: care_play(1); break;                                                            // play
@@ -2265,7 +2392,7 @@ static void life_watch(void){
   // (v8.1: a happy rise no longer counts as play by itself: toys, minigames and play decor count their own)
   if(h>G.last_happy && !sl && !G.cry_cool) cry();
   if(call && !G.last_call && !sl) G.cry_delay=20;
-  if(G.last_asleep && !sl && G.deco.slot[0]==IT_BED){ if(PET[P_HAPPY]<4) PET[P_HAPPY]++; set_msg_name(" SLEPT GREAT!"); G.cry_delay=30; }
+  if(G.last_asleep && !sl && IS_BEDLIKE(G.deco.slot[0])){ if(PET[P_HAPPY]<4) PET[P_HAPPY]++; set_msg_name(" SLEPT GREAT!"); G.cry_delay=30; }   // (v8.3j: the canopy bed and the hammock too)
   if(G.last_asleep && !sl) fly_morning();   // v8.1: last night's fireflies fly home
   if(G.last_asleep && !sl && G.more.spare[2]){ G.more.spare[2]=0; save_all();   // (v8.3: the story's bond is gone)   // v8.1: last night's story
     set_msg_name(" DREAMT OF ITS STORY!"); G.cry_delay=30; }
@@ -2510,7 +2637,6 @@ static void life_reset(int keep_stars, int bonus){
 // NEW EGG from the title screen: a clean slate, stars and album included
 static void full_restart(void){ life_reset(0,0); }
 
-static const s8 SINE16[16]={0,3,6,7,8,7,6,3,0,-3,-6,-7,-8,-7,-6,-3};
 // endings: 1 WONDERFUL (care 80%+), 3 GOOD (60-79%), 2 SAD (under 60%)
 #define E_WONDER 1
 #define E_SAD 2
@@ -3006,29 +3132,32 @@ static void extras_draw(void){
 // ================================================================== SHOP
 #define SHOP_N 5
 static void bars(void){ fill(0,0,240,26,C_BAR); fill(0,26,240,2,C_BORDER); fill(0,132,240,2,C_BORDER); fill(0,134,240,26,C_BAR); }
-static int owned(int it){ return IS_TOY(it)? (G.ext.toys>>TOYBIT(it))&1 : IS_DECOR(it)? (int)((G.deco.owned>>DECOBIT(it))&1u) : 0; }
+static int owned(int it){ return IS_TOY(it)? toy_owned(it) : IS_DECOR(it)? deco_owned(it) : 0; }
 // ---- per-critter shop unlocks: a random order (cheaper pieces tend to come first; toys and yard
 // decor lean later, since only grown-ups go outside), with more of it opened as the critter grows
-static const u8 SHOP_POOL[33]={ IT_BALL,IT_KITE,IT_BUBBLES,IT_FRISBEE,IT_SPRINKLER,IT_PINWHEEL,
+#define POOL_N 50   // v8.3j: 33 + the 17 new items; a critter still opens at most 27 of them (UNLOCK_ADD)
+static const u8 SHOP_POOL[POOL_N]={ IT_BALL,IT_KITE,IT_BUBBLES,IT_FRISBEE,IT_SPRINKLER,IT_PINWHEEL,
   IT_BED,IT_FISHBOWL,IT_PLANT,IT_RADIO,IT_CLOCK,IT_BOOKS,IT_TOYBOX,IT_TV,IT_PORTRAIT,IT_MOBILE,IT_LANTERN,
   IT_SWING,IT_SANDBOX,IT_BIRDBATH,IT_GARDEN,IT_BEANBAG,IT_PIANO,IT_ARCADE,IT_FIREPLACE,IT_MIRROR,IT_GUITAR,
-  IT_DISCO,IT_PLANE,IT_TRAMPOLINE,IT_SLIDE,IT_POND,IT_FLOWERS };
+  IT_DISCO,IT_PLANE,IT_TRAMPOLINE,IT_SLIDE,IT_POND,IT_FLOWERS,
+  IT_CANOPY,IT_HAMMOCK,IT_RECORD,IT_DOLLHOUSE,IT_STARCHART,IT_DREAM,IT_LIGHTS,IT_CHIMES,IT_TERRARIUM,IT_SAKURA,
+  IT_SEESAW,IT_KPOOL,IT_BIRDHOUSE,IT_GNOME,IT_TOP,IT_BALLOON,IT_JACK };
 static const u8 UNLOCK_N[7]={0,4,8,13,18,23,27};   // how many a shop had opened by each level (older saves)
 // six of the 33 are left out of a critter's shop entirely (at most two of a kind), so no two critters' shops match
 static void left_out(u8 *ex){
   u32 s=(G.deco.seed*2654435761u)^0x5A17C0DEu; if(!s) s=1;
   u8 grp[9]={0,0,0,0,0,0,0,0,0}; int n=0;   // (by spot; 8: the toys)
-  for(int i=0;i<33;i++) ex[i]=0;
+  for(int i=0;i<POOL_N;i++) ex[i]=0;
   while(n<6){
     s^=s<<13; s^=s>>17; s^=s<<5;
-    int i=(int)((s>>8)%33u), it=SHOP_POOL[i], g= IS_TOY(it)? 8 : DECOR_SLOT(it);
+    int i=(int)((s>>8)%(u32)POOL_N), it=SHOP_POOL[i], g= IS_TOY(it)? 8 : DECOR_SLOT(it);
     if(ex[i] || grp[g]>=2) continue;
     ex[i]=1; grp[g]++; n++;
   }
 }
 static void unlock_order(u8 *out){
-  u32 s=G.deco.seed|1u; u16 key[33]; u8 ex[33]; left_out(ex);
-  for(int i=0;i<33;i++){
+  u32 s=G.deco.seed|1u; u16 key[POOL_N]; u8 ex[POOL_N]; left_out(ex);
+  for(int i=0;i<POOL_N;i++){
     int it=SHOP_POOL[i]; s^=s<<13; s^=s>>17; s^=s<<5;
     int bias = (IS_TOY(it) || YARD_SLOT(DECOR_SLOT_OK(it)))? 60 : 0;
     u16 k= ex[i]? 0xFFFF : (u16)(ITEMS[it].price + bias + (int)((s>>8)%100u));
@@ -3040,26 +3169,26 @@ static void unlock_order(u8 *out){
 // come first; toys and yard decor lean later) from the 27 that are not left out this life, so every critter's shop
 // looks a little different. A new egg starts over. (The set is kept as bits in Keep.)
 static const u8 UNLOCK_ADD[7]={0,4,4,5,5,5,4};
-static int keep_has(int i){ return i<32? (int)((G.keep.un0>>i)&1u) : (G.keep.un1&1); }
-static void keep_set(int i){ if(i<32) G.keep.un0|=1u<<i; else G.keep.un1|=1; }
-static int unlocked(int it){ for(int i=0;i<33;i++) if(SHOP_POOL[i]==it) return keep_has(i); return 0; }
-static int keep_count(void){ int n=0; for(int i=0;i<33;i++) n+=keep_has(i); return n; }
+static int keep_has(int i){ return i<32? (int)((G.keep.un0>>i)&1u) : i==32? (G.keep.un1&1) : (int)((G.ext2.keep_hi>>(i-33))&1u); }
+static void keep_set(int i){ if(i<32) G.keep.un0|=1u<<i; else if(i==32) G.keep.un1|=1; else G.ext2.keep_hi|=1u<<(i-33); }
+static int unlocked(int it){ for(int i=0;i<POOL_N;i++) if(SHOP_POOL[i]==it) return keep_has(i); return 0; }
+static int keep_count(void){ int n=0; for(int i=0;i<POOL_N;i++) n+=keep_has(i); return n; }
 static int grant_level(int lv){   // opens this level's pieces; returns how many
-  u32 s=(G.deco.seed*2654435761u + (u32)lv*0x9E3779B9u)|1u; u16 key[33]; u8 ex[33]; left_out(ex);
-  for(int i=0;i<33;i++){ int it=SHOP_POOL[i]; s^=s<<13; s^=s>>17; s^=s<<5;
+  u32 s=(G.deco.seed*2654435761u + (u32)lv*0x9E3779B9u)|1u; u16 key[POOL_N]; u8 ex[POOL_N]; left_out(ex);
+  for(int i=0;i<POOL_N;i++){ int it=SHOP_POOL[i]; s^=s<<13; s^=s>>17; s^=s<<5;
     int bias = (IS_TOY(it) || YARD_SLOT(DECOR_SLOT_OK(it)))? 60 : 0;
     key[i]= (keep_has(i) || ex[i])? 0xFFFF : (u16)(ITEMS[it].price + bias + (int)((s>>8)%100u)); }
   int n=0;
-  for(int k=0;k<UNLOCK_ADD[lv];k++){ int b=-1; for(int i=0;i<33;i++) if(key[i]!=0xFFFF && (b<0 || key[i]<key[b])) b=i;
+  for(int k=0;k<UNLOCK_ADD[lv] && keep_count()<27;k++){ int b=-1; for(int i=0;i<POOL_N;i++) if(key[i]!=0xFFFF && (b<0 || key[i]<key[b])) b=i;   // (v8.3j: 27 at most, now the pool holds 50)
     if(b<0) break; keep_set(b); key[b]=0xFFFF; n++; }
   return n;
 }
 static void keep_from_v9(void){   // an older save: what this critter's shop had opened becomes the kept set
-  G.keep.un0=0; G.keep.un1=0; G.keep.best=0; G.keep.ok=1;
+  G.keep.un0=0; G.keep.un1=0; G.keep.best=0; G.keep.ok=1; G.ext2.keep_hi=0;
   int lv=G.deco.unlock_lvl;
-  if(G.deco.seed && lv>=1 && lv<=6){ u8 ord[33]; unlock_order(ord);
-    for(int k=0;k<UNLOCK_N[lv];k++) for(int i=0;i<33;i++) if(SHOP_POOL[i]==ord[k]) keep_set(i); }
-  for(int i=0;i<33;i++) if(owned(SHOP_POOL[i])) keep_set(i);   // anything already bought stays in reach
+  if(G.deco.seed && lv>=1 && lv<=6){ u8 ord[POOL_N]; unlock_order(ord);
+    for(int k=0;k<UNLOCK_N[lv];k++) for(int i=0;i<POOL_N;i++) if(SHOP_POOL[i]==ord[k]) keep_set(i); }
+  for(int i=0;i<POOL_N;i++) if(owned(SHOP_POOL[i])) keep_set(i);   // anything already bought stays in reach
 }
 static int shop_level(void){
   u8 st=PET[P_STAGE];
@@ -3069,7 +3198,7 @@ static int shop_level(void){
   int l=3+grown_days()/2; return l>6? 6 : l;   // (v8.2b: a level every 2 grown-up days, so all of them open in 8)
 }
 static void new_unlock_seed(void){ G.deco.seed=rnd32()^(PET_CLOCK*2654435761u)^FRAMES; if(!G.deco.seed) G.deco.seed=1; G.deco.unlock_lvl=0;
-  G.keep.un0=0; G.keep.un1=0; G.keep.best=0; G.keep.ok=1; deco_save(); }   // a new egg: its own shop, its own best stack
+  G.keep.un0=0; G.keep.un1=0; G.keep.best=0; G.keep.ok=1; G.ext2.keep_hi=0; deco_save(); }   // a new egg: its own shop, its own best stack
 // called every live frame: notices when the critter's growth opens up more of the shop
 static void shop_level_watch(void){
   if(!G.deco.seed) new_unlock_seed();
@@ -3090,7 +3219,7 @@ static void build_stock(void){
   int a=(int)(SR()%N_FOODS), b; do { b=(int)(SR()%N_FOODS); } while(b==a);
   int c; do { c=(int)(SR()%(u32)N_CONSUMABLE); } while(c==a||c==b);
   G.stock[0]=(u8)a; G.stock[1]=(u8)b; G.stock[2]=(u8)c;
-  int un[IT_COUNT], nu=0; for(int i=0;i<33;i++) if(keep_has(i) && !owned(SHOP_POOL[i])) un[nu++]=SHOP_POOL[i];
+  int un[IT_COUNT], nu=0; for(int i=0;i<POOL_N;i++) if(keep_has(i) && !owned(SHOP_POOL[i])) un[nu++]=SHOP_POOL[i];
   int d=-1, e=-1;
   if(nu){ d=un[SR()%(u32)nu]; }
   if(nu>1){ do { e=un[SR()%(u32)nu]; } while(e==d); }
@@ -3144,8 +3273,8 @@ static void shop_update(u16 pr, u16 keys){
     else if(G.ext.coins < I->price){ set_msg("NOT ENOUGH COINS!"); sfx(0,SEQ_DENY); }
     else {
       G.ext.coins=(u16)(G.ext.coins-I->price);
-      if(IS_TOY(it)){ G.ext.toys|=(u8)(1<<TOYBIT(it)); if(G.ext.active_toy==0xFF) G.ext.active_toy=(u8)it; }
-      else if(IS_DECOR(it)){ G.deco.owned|=1u<<DECOBIT(it); if(it==IT_PLANT) G.deco.plant_day=(u8)G.ext.day; int s=DECOR_SLOT(it); if(deco_get(s)==0xFF && (s!=SLOT_TOY || deco_get(0)==IT_BED)) deco_set(s,it); deco_save(); }
+      if(IS_TOY(it)){ toy_own_set(it); if(G.ext.active_toy==0xFF) G.ext.active_toy=(u8)it; }
+      else if(IS_DECOR(it)){ deco_own_set(it); if(it==IT_PLANT) G.deco.plant_day=(u8)G.ext.day; int s=DECOR_SLOT(it); if(deco_get(s)==0xFF && (s!=SLOT_TOY || deco_get(0)==IT_BED)) deco_set(s,it); deco_save(); }
       else G.ext.inv[it]++;
       found_set(it);
       ext_save(); shop_static(); G.bg_state=0;
@@ -3165,7 +3294,7 @@ static void shop_draw(void){
     card_price(it,x,y); }
   int it=G.stock[G.cur];
   text(ITEMS[it].name,16,104,C_RED);
-  { int k=ITEM_KIND[it]; text(KIND_NAME[k],16+(slen(ITEMS[it].name)+1)*6,104,C_LILAC); }   // v8: its kind of care
+  { int k=ITEM_KIND[it]; text(IS_TOY(it) && k==KD? "TOY" : KIND_NAME[k],16+(slen(ITEMS[it].name)+1)*6,104,C_LILAC); }   // v8: its kind of care (v8.3j: the new toys say TOY)
   if(it<N_CONSUMABLE){ char *q=scpy(G.sbuf,"HAVE: "); sint(q,G.ext.inv[it]); text(G.sbuf,224-slen(G.sbuf)*6,104,C_LILAC); }
   else if(owned(it)) text("OWNED",224-5*6,104,C_LILAC);
   text(ITEMS[it].desc,16,116,C_DTEXT);
@@ -3176,8 +3305,8 @@ static void shop_draw(void){
 static void build_bag(void){
   G.bag_n=0;
   for(int i=0;i<N_CONSUMABLE;i++) if(G.ext.inv[i]) G.bag_list[G.bag_n++]=(u8)i;
-  for(int i=0;i<6;i++) if(owned(SHOP_POOL[i])) G.bag_list[G.bag_n++]=SHOP_POOL[i];          // toys
-  for(int sl=0;sl<N_SLOTS;sl++) for(int i=6;i<33;i++){ int it=SHOP_POOL[i]; if(DECOR_SLOT(it)==sl && owned(it)) G.bag_list[G.bag_n++]=(u8)it; }
+  for(int i=0;i<POOL_N;i++) if(IS_TOY(SHOP_POOL[i]) && owned(SHOP_POOL[i])) G.bag_list[G.bag_n++]=SHOP_POOL[i];   // toys
+  for(int sl=0;sl<N_SLOTS;sl++) for(int i=0;i<POOL_N;i++){ int it=SHOP_POOL[i]; if(IS_DECOR(it) && DECOR_SLOT(it)==sl && owned(it)) G.bag_list[G.bag_n++]=(u8)it; }
   if(G.cur>=G.bag_n) G.cur=G.bag_n?G.bag_n-1:0;
 }
 static void enter_bag(void){ G.mode=M_BAG; G.cur=0; G.bag_top=0; build_bag(); sfx(0,SEQ_BLIP); }
@@ -3201,9 +3330,9 @@ static void gift_surprise(void){
     if(G.ext.inv[t]<9) G.ext.inv[t]++; p=scpy(p,"A "); p=scpy(p,ITEMS[t].name); scpy(p," INSIDE!"); }
   else {
     int it=-1;
-    if(r>=95){ int n=0; for(int i=6;i<33;i++){ int d=SHOP_POOL[i]; if(!owned(d)) n++; }
-      if(n){ int k=rnd(n); for(int i=6;i<33;i++){ int d=SHOP_POOL[i]; if(!owned(d) && !k--){ it=d; break; } } } }
-    if(it>=0){ G.deco.owned|=1u<<DECOBIT(it); if(it==IT_PLANT) G.deco.plant_day=(u8)G.ext.day; found_set(it);
+    if(r>=95){ int n=0; for(int i=0;i<POOL_N;i++){ int d=SHOP_POOL[i]; if(IS_DECOR(d) && !owned(d)) n++; }
+      if(n){ int k=rnd(n); for(int i=0;i<POOL_N;i++){ int d=SHOP_POOL[i]; if(IS_DECOR(d) && !owned(d) && !k--){ it=d; break; } } } }
+    if(it>=0){ deco_own_set(it); if(it==IT_PLANT) G.deco.plant_day=(u8)G.ext.day; found_set(it);
       int s=DECOR_SLOT(it); if(deco_get(s)==0xFF && (s!=SLOT_TOY || deco_get(0)==IT_BED)) deco_set(s,it); G.bg_state=0;
       p=scpy(p,"A "); p=scpy(p,ITEMS[it].name); scpy(p," INSIDE!"); }
     else { int c=10+rnd(11); G.ext.coins=(u16)(G.ext.coins+c>9999? 9999 : G.ext.coins+c); p=sint(p,c); scpy(p," COINS INSIDE!"); } }
@@ -4580,11 +4709,14 @@ static void clean_wave(void){ static const u8 C[5]={C_SKY,C_WHITE,C_PALEBLUE,C_W
 #define BED_FEET 110
 #define BEAN_CX 42
 #define BEAN_FEET 110
+#define HAM_FEET 104   // v8.3j: in the hammock's dip
 static int sleep_on_bed(int f,int x,int y,int sc){
   if(!PET[P_ASLEEP] || G.outside || sc!=4) return 0;
   int it=deco_get(0), D, cx, feet;
-  if(it==IT_BED){ D=52; cx=BED_CX; feet=BED_FEET; } else if(it==IT_BEANBAG){ D=42; cx=BEAN_CX; feet=BEAN_FEET; } else return 0;
+  if(it==IT_BED || it==IT_CANOPY){ D=52; cx=BED_CX; feet=BED_FEET; } else if(it==IT_HAMMOCK){ D=46; cx=BED_CX; feet=HAM_FEET; }
+  else if(it==IT_BEANBAG){ D=42; cx=BEAN_CX; feet=BEAN_FEET; } else return 0;
   int bx=cx-D/2, by=feet-D;
+  if(it==IT_HAMMOCK) bx+=SINE16[(G.sky_t>>3)&15]>>3;   // v8.3j: the hammock rocks it gently
   G.prev_cx=x; G.walk_t=0;
   G.room_cx=bx-14; G.room_cy=by+2;            // (the sick symbol sits at room_cx+38, room_cy-20: left of the Zs, as usual)
   G.zz_dx=(s16)(bx+((D*54)>>6)-(x+54)); G.zz_dy=(s16)(by-y+4);   // (the original puts the Zs at x+54 of its 64 px box)
