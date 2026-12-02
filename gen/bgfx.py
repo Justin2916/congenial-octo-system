@@ -367,6 +367,33 @@ def yard(base,night):
                 l=at(x-1,y); u=at(x,y-1); r_=at(x+1,y) if x+1<W else 1; d=at(x,y+1)
                 P.set(x,y,lambda c,n,l=l,u=u,r_=r_,d=d: lt(c,0.26) if (l not in D_ or u not in D_) else (dk(c,0.20) if (r_ not in D_ or d not in D_) else c))
             elif b==22 and y>100: P.put(x,y,(255,248,200))
+    # v8.3o: more depth: wood grain on the fence, its rails' shadows on the grass, flecks and blades in the grass, the
+    # house's board edges, and its shadow on the grass beside it
+    def HH(x,y,k): return ((x*73856093)^(y*19349663)^(k*83492791))&1023
+    for y in range(70,99):
+        for x in range(214):
+            if in_fence(x,y) and at(x,y) in FW and at(x,y-1) in FW and at(x+1,y) in FW and at(x,y+1) in FW:
+                if HH(x,y//3,1)%7==0: P.set(x,y,lambda c,n: dk(c,0.12))
+                elif HH(x,y//2,2)%11==0: P.set(x,y,lambda c,n: lt(c,0.08))
+    for y in range(84,99):
+        for x in range(214):
+            if not in_fence(x,y) and (in_fence(x,y-1) or in_fence(x,y-2)) and at(x,y) in GR:
+                P.set(x,y,lambda c,n,k=in_fence(x,y-1): dk(c,0.22 if k else 0.11))
+    for y in range(102,132):
+        for x in range(212):
+            if at(x,y)!=GR[0]: continue
+            h=HH(x,y,3)
+            if h%61==0: P.set(x,y,lambda c,n: lt(c,0.07 if n else 0.16))
+            elif h%67==0: P.set(x,y,lambda c,n: dk(c,0.18))
+            elif HH(x//4,y//3,4)%9==0 and x%4 in (1,3) and y%3==0: P.set(x,y,lambda c,n: lt(c,0.06 if n else 0.12))
+    for y in range(42,132):
+        for x in range(212,240):
+            if at(x,y) in ((70,36) if night else (3,4)):
+                if (x-212)%6==0: P.set(x,y,lambda c,n: lt(c,0.10))
+                elif (x-212)%6==5: P.set(x,y,lambda c,n: dk(c,0.12))
+    for y in range(97,132):
+        for x in range(200,212):
+            if at(x,y) in GR: P.set(x,y,lambda c,n,x=x: dk(c,0.22*(x-199)/12))
     bars(P)
     return P
 YDP=yard(YD,0); YNP=yard(YN,1)

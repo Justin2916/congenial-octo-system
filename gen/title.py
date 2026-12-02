@@ -254,9 +254,22 @@ def title_image():
     hills(img, [(110, 3, 0.045, 0.6, (58, 48, 110), (96, 76, 150)), (116, 2.5, 0.07, 2.0, (42, 70, 92), (70, 110, 120))])
     for (x, b, h) in ((62, 112, 13), (70, 113, 9), (156, 113, 11), (166, 112, 15), (176, 114, 8)): pine(img, x, b, h)
     dome(img, 120, 232, 196, 116)
+    p = img.load()                                # v8.3o: moonlight along the hill's rim, brighter toward the moon
+    for x in range(W):
+        u = (x - 120) / 196
+        if abs(u) >= 1: continue
+        ye = int(math.ceil(232 - 116*math.sqrt(1 - u*u)))
+        for k, a in ((0, 0.42), (1, 0.18), (2, 0.07)):
+            y = ye + k
+            if 0 <= y < H: p[x, y] = lerp(p[x, y], (236, 236, 255), a*(0.6 + 0.4*x/W))
     tree(img, 30, 131, 60, 1)                     # big tree on the left (v8.3e: its trunk in the hill, not floating)
     tree(img, 216, 130, 36, 3, LEAF2)             # small one behind the house (v8.3e: standing on the hill)
     cottage(img, 196, 104)                        # (v8.3e: 6 px lower, on the slope)
+    p = img.load()                                # v8.3o: a warm pool of light from the window on the hill
+    for y in range(96, H):
+        for x in range(160, W):
+            d = math.hypot((x - 203.5)/1.6, y - 121.5)
+            if 3 < d < 34: p[x, y] = lerp(p[x, y], (255, 210, 120), 0.40*(1 - d/34)**1.3)
     fence(img, 170, 194, 126)
     bush(img, 62, 126, 9, (236, 90, 120), 4)
     bush(img, 176, 136, 8, (130, 170, 255), 5)

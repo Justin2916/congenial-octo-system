@@ -1362,6 +1362,30 @@ static void menu_undim(void){
     if(i==3 || i==4 || i==5 || i==8 || i==29 || i==30 || i==35) continue;
     PAL[i]= i==17? pair[0] : i==18? pair[1] : ((const u16*)0x0800FB1C)[i]; }   // (the original's base colours and mood pairs)
 }
+// v8.3o: depth for the shop and the journal: shades mixed from their own colours every frame (so they follow the night
+// dimming), in the wall picture's slots 96-107, which neither screen shows
+#define SH_PAGE_LT 96
+#define SH_PAGE_DK 97
+#define SH_PAGE_DK2 98
+#define SH_CREAM_DK 99
+#define SH_CREAM_LT 100
+#define SH_RED_DK 101
+#define SH_WHITE_DK 102
+#define SH_MINT_DK 103
+#define SH_MINT_DK2 104
+#define SH_WOOD_DK 105
+#define SH_WOOD_LT 106
+#define SH_PBLUE_DK 107
+static u16 sh_mix(u16 c,int t){   // t>0: toward a deep violet by t/256; t<0: toward white
+  int r=c&31, g=(c>>5)&31, b=(c>>10)&31, R=3, Gg=3, B=6;
+  if(t<0){ t=-t; R=31; Gg=31; B=31; }
+  r+=((R-r)*t)>>8; g+=((Gg-g)*t)>>8; b+=((B-b)*t)>>8; return (u16)(r|(g<<5)|(b<<10)); }
+static void depth_palette(void){
+  if(G.mode==M_DEX){ PAL[SH_PAGE_LT]=sh_mix(PAL[C_BORDER],-14); PAL[SH_PAGE_DK]=sh_mix(PAL[C_BORDER],90); PAL[SH_PAGE_DK2]=sh_mix(PAL[C_BORDER],45);
+    PAL[SH_CREAM_DK]=sh_mix(PAL[C_CREAM],20); PAL[SH_CREAM_LT]=sh_mix(PAL[C_CREAM],-70); }
+  else if(G.mode==M_SHOP){ PAL[SH_RED_DK]=sh_mix(PAL[C_RED2],48); PAL[SH_WHITE_DK]=sh_mix(PAL[C_WHITE],40); PAL[SH_MINT_DK]=sh_mix(PAL[C_MINT],52);
+    PAL[SH_MINT_DK2]=sh_mix(PAL[C_MINT],26); PAL[SH_WOOD_DK]=sh_mix(PAL[C_WOOD],28); PAL[SH_WOOD_LT]=sh_mix(PAL[C_WOOD],-20); PAL[SH_PBLUE_DK]=sh_mix(PAL[C_PALEBLUE],40); }
+}
 static void set_extra_palette(void){
   PAL[C_DKGREEN]=RGB(6,17,6); PAL[C_DEEPGREEN]=RGB(4,13,8); PAL[C_NGRASS]=RGB(4,10,10); PAL[C_NGRASS2]=RGB(2,7,8);
   PAL[C_LTGREEN]=RGB(15,26,10); PAL[C_NWOOD]=RGB(10,7,6); PAL[C_NWALL]=RGB(12,11,17); PAL[C_TERRA]=RGB(25,11,6); PAL[C_GLASS]=RGB(22,29,31);
@@ -1376,6 +1400,7 @@ static void set_extra_palette(void){
     else { int nb= G.bgx_yard? BGX_N : BGX_ROOM_N; for(int i=0;i<nb;i++) PAL[BGX_FIRST+i]=q[i]; decor_palettes(night); } }   // (v8.3: indoors 196-207 are the fifth decor band)
   sky_palette();
   menu_undim();
+  depth_palette();   // v8.3o
   room_tint();
   farewell_palette();
   if(G.mode==M_STORY) story_palette();
@@ -1948,9 +1973,9 @@ static void film_tv_draw(void){     // called while drawing the room's animation
   for(int y=0;y<24;y++){ volatile u16 *row=DRAW_TARGET+(((72+y)*240+166+S1DX)>>1);
     for(int x=0;x<16;x++){ int c=*q++; row[x]=(u16)((FILM_GREY0+(c&15))|((FILM_GREY0+(c>>4))<<8)); } }
 }
-static void ticket_stub(void){      // the screening room's ticket, tucked into the TV's corner (only once it's open)
+static void ticket_stub(void){      // the screening room's ticket, tucked into the TV's top right corner (only once it's open)
   if(!(G.ext2.film_flags&FF_OPEN) || deco_get(1)!=IT_TV || G.outside) return;
-  int x=158+S1DX, y=63;
+  int x=200+S1DX, y=63;   // v8.3o: the TV's top right corner (was its left)
   for(int r=0;r<7;r++) for(int c=0;c<11;c++){
     if((c==0 || c==10) && r>=2 && r<=4) continue;
     int edge= r==0 || r==6 || c==0 || c==10 || ((c==1 || c==9) && (r==1 || r==5));
@@ -3342,17 +3367,23 @@ static void shop_static(void){
   bars();
   fill(0,28,240,104,C_MINT);
   for(int x=6;x<240;x+=16) fill(x,28,4,104,C_PALEBLUE);
-  for(int x=0;x<240;x+=20){ fill(x,28,10,8,C_RED2); fill(x+10,28,10,8,C_WHITE); }
+  for(int y=37;y<46;y++){ int k=y<41? SH_MINT_DK : y<44? SH_MINT_DK2 : 0;   // v8.3o: the awning's shade on the wall
+    if(k) for(int x=0;x<240;x+=16){ fill(x,y,6,1,k); fill(x+6,y,4,1,y<41? SH_PBLUE_DK : C_PALEBLUE); fill(x+10,y,6,1,k); } }
+  for(int x=0;x<240;x+=20){ disc(x+5,39,5,SH_MINT_DK); disc(x+15,39,5,SH_MINT_DK); }   // (the scallops' shadow)
+  for(int x=0;x<240;x+=20){ fill(x,28,10,8,C_RED2); fill(x+10,28,10,8,C_WHITE); fill(x+7,28,3,8,SH_RED_DK); fill(x+17,28,3,8,SH_WHITE_DK); }   // each stripe rounded
   fill(0,36,240,1,C_OUTLINE);
-  for(int x=0;x<240;x+=20){ disc(x+5,36,5,C_RED2); disc(x+15,36,5,C_WHITE); }
+  for(int x=0;x<240;x+=20){ disc(x+5,36,5,C_RED2); disc(x+15,36,5,C_WHITE); fill(x+1,38,9,2,SH_RED_DK); fill(x+11,38,9,2,SH_WHITE_DK); }
   fill(0,28,240,1,C_OUTLINE);
   fill(0,96,240,36,C_WOOD); fill(0,96,240,3,C_WOOD3); fill(0,99,240,1,C_WOOD_DK);
+  { u32 sd=77; for(int i=0;i<90;i++){ sd=sd*1103515245u+12345u; int x=(int)((sd>>16)%232u), y=101+(int)((sd>>8)%30u), w=4+(int)((sd>>4)&7);   // v8.3o: wood grain
+      fill(x,y,w,1,(i&3)? SH_WOOD_DK : SH_WOOD_LT); } }
   for(int x=0;x<240;x+=40) fill(x,100,1,32,C_WOOD_DK);
   texts("SHOP",10,8,C_ORANGE);
   char *p=scpy(G.sbuf,"DAY "); sint(p,G.ext.day+1); textc(G.sbuf,120,8,C_HINT);
   textc("LEFT/RIGHT: PICK   A: BUY   B: LEAVE",120,143,C_HINT);
   for(int i=0;i<SHOP_N;i++){
     int it=G.stock[i], x=6+i*46, y=42;
+    fill(x+42,y+3,2,48,SH_MINT_DK); fill(x+3,y+50,41,2,SH_MINT_DK);   // v8.3o: a soft shadow under the card
     O_BOX(x,y,42,50);
     icon_draw(it,x+21,y+22);
     card_price(it,x,y);
@@ -5065,6 +5096,8 @@ static void dex_update(u16 pr,u16 keys){
 static void jr_frame(int x,int y,int w,int h,int c){ fill(x,y,w,1,c); fill(x,y+h-1,w,1,c); fill(x,y,1,h,c); fill(x+w-1,y,1,h,c); }
 static void jr_header(const char *right,const char *hint){
   dma_fill(0,0,240,27,C_BAR); dma_fill(0,139,240,21,C_BAR); dma_fill(0,28,240,110,C_BORDER); dma_fill(0,27,240,1,C_OUTLINE); dma_fill(0,138,240,1,C_OUTLINE);
+  { u32 w=4242; for(int i=0;i<110;i++){ w=w*1103515245u+12345u; pset((int)((w>>16)%236u)+2, 30+(int)((w>>8)%106u), SH_PAGE_LT); } }   // v8.3o: a faint weave
+  dma_fill(0,28,240,1,SH_PAGE_DK); dma_fill(0,29,240,1,SH_PAGE_DK2);   // v8.3o: the tab strip's shadow on the page
   u32 sd=909; for(int i=0;i<34;i++){ sd=sd*1103515245u+12345u; pset((int)((sd>>16)%236u)+2, 30+(int)((sd>>8)%104u), (i%5)? C_HINT : C_LTEXT); }
   texts("JOURNAL",8,3,C_ORANGE); if(right) texts(right,232-slen(right)*6,3,C_LTEXT);
   jtab_view();
@@ -5696,6 +5729,8 @@ static void dex_draw(void){
   DRAW_TARGET=O_BACKBUF();
   if(G.jtab!=JT_GARDEN && G.jtab!=JT_FLY) G.jg_key=0;
   if(G.jtab==0) jr_sky(); else if(G.jtab==1) jr_guide(); else if(G.jtab==JT_ITEMS) jr_items(); else if(G.jtab==JT_GARDEN) jr_garden(); else if(G.jtab==JT_FLY) jr_fly(); else jr_records();
+  { u32 w=1234; for(int i=0;i<160;i++){ w=w*1103515245u+12345u; int x=(int)((w>>16)%236u)+2, y=30+(int)((w>>8)%106u);   // v8.3o: paper speckle on the cards
+      if(pget(x,y)==C_CREAM) pset(x,y,(i&3)? SH_CREAM_DK : SH_CREAM_LT); } }
 }
 static void sure_draw(void){
   O_BOX(14,44,212,74);

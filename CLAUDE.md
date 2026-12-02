@@ -461,6 +461,17 @@ Other details:
   toward the corners, a four-petal wallpaper motif every 12 px, a shadow under the dado rail, raised panels on the
   wainscot, the window's reveal and a lit sill, folded drapes with tie-backs and a gathered hem, the rod's round ends
   and rings (all inside the room's 52 colours; the glass itself is the clock's sky, so it can't take glints).
+- **v8.3o: depth for more screens** (from the approved mockups). The yard (`gen/bgfx.py` `yard()`, inside its 64
+  colours): wood grain on the fence, its rails' shadows on the grass, flecks and blades in the grass (fainter at night),
+  board edges on the house and its shadow on the grass. The shop and the journal are drawn at run time, so their shades
+  (`SH_*`, 96-107: the wall picture's slots, which neither screen shows) are mixed each frame from their own colours in
+  `depth_palette()` (end of `set_extra_palette`, after `menu_undim`, so they follow the night dimming): the shop's
+  awning stripes rounded, the scallops' shadow on the wall, shadows under the cards, grain on the counter
+  (`shop_static`); the journal's tab strip shadows the page, a faint weave on it (`jr_header`) and a paper speckle on
+  the cream cards (end of `dex_draw`: fixed points, only where the pixel is `C_CREAM`). The title (`gen/title.py`):
+  moonlight along the hill's rim and a warm pool of light from the house's window. The screening room
+  (`gen/cinema.py`): soft folds in the curtains, lit seat tops with dark gaps, the screen's light on the floor. The
+  ticket stub sits on the TV's top right corner (`ticket_stub`: x 200+S1DX).
 - **New good-side secret rules** (grown-up only, counted while `grown_now()`, reset by `secret_counts_reset()` when its
   grown-up days start): Sunpuff = an Oakhart in the yard with `PET_CLOCK` < 150 on 3 days (`Dex.yard`, the day marker
   in `Life.pad`; "BASKS IN THE MORNING SUN!"); Glimmer = a Dunerose with 8 fireflies in the lantern in one night
