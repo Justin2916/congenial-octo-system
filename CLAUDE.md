@@ -93,7 +93,8 @@ Other details:
     every tick: 90 s.
   - The clock runs in `M_NONE`, `M_EXTRAS`, `M_NAME`, `M_GARDEN`, `M_FLY` and (v8.3d) a minigame round. It is paused everywhere else.
 - **Display:**
-  - The game uses Mode 4 (8-bit bitmap) with page flipping. Draw through `DRAW_TARGET`.
+  - The game uses Mode 4 (8-bit bitmap) with page flipping. Draw through `DRAW_TARGET`. `PAL` is a shadow, copied to
+    the screen in vblank (v8.3m).
   - `pset` is a read-modify-write of 16 bits, so it is slow.
   - `YARD_BG` holds the pre-rendered room or yard (from `build_bg`), and `SCRATCH_BG` is the cache for static
     text and bars.
@@ -434,6 +435,14 @@ Other details:
   (`G.cin_cv`, its colours darkened in `G.cpal`); the clock is paused (no `live_update`), the music stops. B leaves
   (`Ext2.film_pos` remembers), LEFT/RIGHT skip 120 frames. A new egg: `film_reset()`. HOW TO PLAY has 8 pages (THE TV
   AND THE FILM). Tests: the `film` section (run it with `fidelity`), plus its budget checks.
+- **v8.3m (fixes):** the palette is a shadow: ext.c's `PAL` is `0x0203DC00` (EWRAM), and `main` (orig_main.c, EDITED)
+  DMAs it to the screen's palette right after each page flip, in vblank; the original's own 64 colours go into the
+  shadow too. Before, a screen change wrote the new screen's colours mid-frame over the old page (a split-second
+  glitch). Tests that peek the palette can read either (they match after a frame). The journal from SELECT opens on its
+  last in-game tab (`G.jtab_mem`, +1; the field guide at first), no longer jumping to GARDEN in the yard, and
+  `dex_open` clears `G.jg_key` (the yard screen reuses SCRATCH_BG, so a stale garden page cache showed only the
+  visitors). Asleep in the room with no bed and the jar's stand under the window, the critter lies at x >= `STAND_CLEAR`
+  (46), its Zs moved with it (`G.zz_dx`).
 - **New good-side secret rules** (grown-up only, counted while `grown_now()`, reset by `secret_counts_reset()` when its
   grown-up days start): Sunpuff = an Oakhart in the yard with `PET_CLOCK` < 150 on 3 days (`Dex.yard`, the day marker
   in `Life.pad`; "BASKS IN THE MORNING SUN!"); Glimmer = a Dunerose with 8 fireflies in the lantern in one night

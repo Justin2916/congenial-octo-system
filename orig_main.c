@@ -52,7 +52,7 @@ L_0800f764: ;  r5=5u; N=(r5)>>31; Z=(r5)==0;                                    
                { u32 X_=(u32)(r5), S_=(u32)(24u)&0xFF; u32 R_; if(S_==0){R_=X_;} else {C=(X_>>(32-S_))&1; R_=X_<<S_;} r6=R_; N=R_>>31; Z=R_==0; } /* 0f766 lsls r6, r5, #0x18 */
                { unsigned long long rv=((unsigned long long(*)(u32,u32,u32,u32,u32,u32))&o_build_palette)(r0,r1,r2,r3,*(volatile u32*)sp,*(volatile u32*)(sp+4)); r0=(u32)rv; r1=(u32)(rv>>32); }   /* o_build_palette */ /* 0f768 bl #0x800cc94 */
 L_0800f76c: ;  r1=*(volatile u16*)((r0+r4));                                                                        /* 0f76c ldrh r1, [r0, r4] */
-               *(volatile u16*)((r6+r4))=(u16)r1;                                                                   /* 0f76e strh r1, [r6, r4] */
+               *(volatile u16*)((r6+r4))=(u16)r1; *(volatile u16*)((0x0203DC00u+r4))=(u16)r1;   /* EDITED: also into the shadow palette */                                                                   /* 0f76e strh r1, [r6, r4] */
                { u32 X_=(u32)(r4), Y_=(u32)(2u); unsigned long long W_=(unsigned long long)X_+Y_+(u32)0; u32 R_=(u32)W_; N=R_>>31; Z=R_==0; C=(u32)(W_>>32); V=((~(X_^Y_))&(X_^R_))>>31; r4=R_; } /* 0f770 adds r4, r4, #2 */
                { u32 X_=(u32)(r4), Y_=(~(u32)(128u)); unsigned long long W_=(unsigned long long)X_+Y_+(u32)1; u32 R_=(u32)W_; N=R_>>31; Z=R_==0; C=(u32)(W_>>32); V=((~(X_^Y_))&(X_^R_))>>31; } /* 0f772 cmp r4, #0x80 */
                if(!Z) goto L_0800f76c;                                                                              /* 0f774 bne #0x800f76c */
@@ -146,10 +146,11 @@ L_0800f834: ;  r1=0x000003FFu;                                                  
                { u32 X_=(u32)(r1), Y_=(u32)(r0); unsigned long long W_=(unsigned long long)X_+Y_+(u32)0; u32 R_=(u32)W_; N=R_>>31; Z=R_==0; C=(u32)(W_>>32); V=((~(X_^Y_))&(X_^R_))>>31; r0=R_; } /* 0f836 adds r0, r1, r0 */
                r1=*(volatile u32*)((sp+4));                                                                         /* 0f838 ldr r1, [sp, #4] */
                r0=(r0&0xFFFFu)|(*(volatile u16*)0x04000000u&0x3040u);   /* EDITED: keep ext.c's sprite bits */ *(volatile u16*)(r1)=(u16)r0;                                                                        /* 0f83a strh r0, [r1] */
+               *(volatile u32*)0x040000D4u=0x0203DC00u; *(volatile u32*)0x040000D8u=0x05000000u; *(volatile u32*)0x040000DCu=0x84000080u;   /* EDITED (v8.3m): the shadow palette goes to the screen now, in vblank, with the page it was made for */
                r4=0u; N=(r4)>>31; Z=(r4)==0;                                                                        /* 0f83c movs r4, #0 */
                { unsigned long long rv=((unsigned long long(*)(u32,u32,u32,u32,u32,u32))&o_build_palette)(r0,r1,r2,r3,*(volatile u32*)sp,*(volatile u32*)(sp+4)); r0=(u32)rv; r1=(u32)(rv>>32); }   /* o_build_palette */ /* 0f83e bl #0x800cc94 */
 L_0800f842: ;  r1=*(volatile u16*)((r0+r4));                                                                        /* 0f842 ldrh r1, [r0, r4] */
-               *(volatile u16*)((r6+r4))=(u16)r1;                                                                   /* 0f844 strh r1, [r6, r4] */
+               *(volatile u16*)((0x0203DC00u+r4))=(u16)r1;   /* EDITED: into the shadow palette (ext.c's PAL) */                                                                   /* 0f844 strh r1, [r6, r4] */
                { u32 X_=(u32)(r4), Y_=(u32)(2u); unsigned long long W_=(unsigned long long)X_+Y_+(u32)0; u32 R_=(u32)W_; N=R_>>31; Z=R_==0; C=(u32)(W_>>32); V=((~(X_^Y_))&(X_^R_))>>31; r4=R_; } /* 0f846 adds r4, r4, #2 */
                { u32 X_=(u32)(r4), Y_=(~(u32)(128u)); unsigned long long W_=(unsigned long long)X_+Y_+(u32)1; u32 R_=(u32)W_; N=R_>>31; Z=R_==0; C=(u32)(W_>>32); V=((~(X_^Y_))&(X_^R_))>>31; } /* 0f848 cmp r4, #0x80 */
                if(!Z) goto L_0800f842;                                                                              /* 0f84a bne #0x800f842 */

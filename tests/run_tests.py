@@ -631,6 +631,22 @@ def t_journal():
     check('journal: R and L turn the tabs (sky -> guide, then back past the sky to records)', m[2] == 1 and m[3] == 5, str(m))
     check('journal: B goes back to the title; the SELECT menu\'s JOURNAL opens the field guide', m[4] == 0 and m[5] == 10 and m[6] == 1, str(m))
 
+    # v8.3m: from the night yard the journal opens on its last tab (no jump to GARDEN), and the garden page is drawn afresh
+    # (the yard screen reuses SCRATCH_BG, where the page was cached: a stale cache showed only the visitors)
+    JT = g('jtab'); MODE = g('mode')
+    night = ['poke32 0300004c 1f4', p8(PET + 12, 1), 'wait 4']
+    jn = ['press SELECT', 'wait 8', p8(g('cur'), 0), 'press UP', 'wait 4', 'press A', 'wait 20']   # (the menu keeps its row: start from the top)
+    sc = BOOT + night + ['press SELECT', 'wait 6', 'press A', 'wait 40'] + jn + [f'peek {JT:08x} 1', 'press R', 'wait 4', 'press R', 'wait 4', f'peek {JT:08x} 1',
+         'press B', 'wait 20', f'peek {MODE:08x} 1', 'wait 30'] + jn + [f'peek {JT:08x} 1', f'shot {TMP}/ja.ppm', 'press R', 'wait 4', 'press L', 'wait 6', f'shot {TMP}/jb.ppm']
+    v = [x[1][0] for x in peeks(run(ROM, sc, copy_save('adult')))]
+    def rows(f): d = open(f, 'rb').read(); return d[len(d) - 240 * 160 * 3:][240 * 3 * 30:240 * 3 * 150]   # (below the tab strip, which scrolls)
+    ok = os.path.exists(f'{TMP}/ja.ppm') and sum(a != b for a, b in zip(rows(f'{TMP}/ja.ppm'), rows(f'{TMP}/jb.ppm'))) < 240 * 120 * 3 // 50
+    check('journal: from the night yard it opens on the field guide, then on its last tab (no jump to GARDEN)', v == [1, 3, 13, 3], str(v))
+    check('journal: reopened over the yard, the GARDEN page is drawn whole (not a stale cache)', ok)
+    # v8.3m: the palette is a shadow, copied to the screen right after each page flip (no old screen in new colours)
+    v = peeks(run(ROM, BOOT + ['wait 20', 'peek 0203dc00 512', 'peek 05000000 512'], copy_save('adult')))
+    check('screens: the screen palette is the shadow palette, copied in vblank', len(v) == 2 and v[0][1] == v[1][1] and any(v[0][1][288:]))
+
 def t_b1():
     """v8.1 chunk B1: the collection and the wishing stars."""
     F0 = g('more', 'm_found0'); INV = g('ext', 'e_inv'); COINS = g('ext', 'e_coins')

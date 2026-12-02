@@ -40,7 +40,7 @@ typedef unsigned int u32; typedef int s32;
 #define SND_PTR(c)  (*(volatile u32*)(0x03000288+4*(c)))
 #define SND_CNT(c)  (*(volatile u8*)(0x03000290+(c)))
 #define SND_IDX(c)  (*(volatile u8*)(0x03000292+(c)))
-#define PAL         ((volatile u16*)0x05000000)
+#define PAL         ((volatile u16*)0x0203DC00)   // v8.3m: a shadow, copied to the screen's palette (0x05000000) by main right after each page flip
 
 #define P_STAGE 4
 #define P_NAME 5
@@ -808,6 +808,7 @@ typedef struct {
   u8 bag_list[IT_COUNT];            // v8.3j: the bag's rows (it was sized by IT_COUNT where bag_old is)
   u16 film_i, film_dec, cin_i, cin_dec;   // v8.3l: the TV's frame and the one decoded into its buffer; the screening room's
   u16 film_lastclk; u8 film_prev, film_tick, cin_tick, cin_hint, cin_cv, film_pad;   // (cin_cv: the critter's art, for its silhouette)
+  u8 jtab_mem, jpad3[3];            // v8.3m: the journal's last tab in the game (+1; 0 = never opened: the field guide)
 #define GCLEAN_END 72                 // (frames the wave lasts)
 } State;
 
@@ -4814,6 +4815,8 @@ static void clean_wave(void){ static const u8 C[5]={C_SKY,C_WHITE,C_PALEBLUE,C_W
 #define BEAN_CX 42
 #define BEAN_FEET 110
 #define HAM_FEET 104   // v8.3j: in the hammock's dip
+static int stand_on(void); static int stand_spot(void);
+#define STAND_CLEAR 46   // v8.3m: the leftmost x it sleeps at while the stand is under the window (the stand reaches x 53)
 static int sleep_on_bed(int f,int x,int y,int sc){
   if(!PET[P_ASLEEP] || G.outside || sc!=4) return 0;
   int it=deco_get(0), D, cx, feet;
@@ -4849,6 +4852,8 @@ void hook_room_critter(const void *spr,int x,int y,int sc,int flip,int a5){
   }
   G.zz_dx=G.zz_dy=0;
   if(f>0 && sleep_on_bed(f,x,y,sc)) return;   // v8.3f: asleep, it lies on its bed or beanbag
+  if(f>0 && PET[P_ASLEEP] && !G.outside && sc==4 && x<STAND_CLEAR && stand_on() && !stand_spot()){   // v8.3m: asleep with no bed,
+    G.zz_dx=(s16)(STAND_CLEAR-x); x=STAND_CLEAR; }                                                 // it lies clear of the jar's stand
   int dx=x-G.prev_cx;
   if(dx && dx>-8 && dx<8){ G.walk_t=12; G.facing=(u8)(dx>0); } else if(G.walk_t) G.walk_t--;   // the game moves the critter around: step, and face where it goes
   G.prev_cx=x;
@@ -4973,9 +4978,10 @@ static void jtab_view(void){
 static const char *const LOVED_NAME[4]={"A BIT OF ALL","OUTSIDE","PLANTS","PLAY"};
 static void dex_open(int from){
   G.mode=M_DEX; G.dex_from=(u8)from; G.dex_cur=0; int f=form_index(); if(PET[P_STAGE]<=7) for(int i=0;i<DEX_N;i++) if(DEX_ORDER[i]==f) G.dex_cur=(u8)i;
-  G.jtab=(u8)(from==2? JT_GARDEN : from || !G.jr.n? 1 : 0); G.jt_first=0; G.jstar=(u8)(G.jr.n? G.jr.n-1 : 0); G.jcare=0; sfx(0,SEQ_JOURNAL); }
+  if(!from){ G.jtab=(u8)(G.jr.n? 0 : 1); } else { G.jtab=(u8)(G.jtab_mem && G.jtab_mem<=N_JTAB? G.jtab_mem-1 : 1); if(!G.jtab && !G.jr.n) G.jtab=1; }   // v8.3m: SELECT opens on its last tab (no jump to GARDEN)
+  G.jg_key=0; G.jt_first=0; G.jstar=(u8)(G.jr.n? G.jr.n-1 : 0); G.jcare=0; sfx(0,SEQ_JOURNAL); }   // v8.3m: jg_key=0: the garden screen reuses SCRATCH_BG
 static void dex_update(u16 pr,u16 keys){
-  if(pr&(K_L|K_R)){ G.jtab=(u8)((G.jtab+((pr&K_R)? 1 : N_JTAB-1))%N_JTAB); sfx(0,SEQ_BLIP); }
+  if(pr&(K_L|K_R)){ G.jtab=(u8)((G.jtab+((pr&K_R)? 1 : N_JTAB-1))%N_JTAB); sfx(0,SEQ_BLIP); if(G.dex_from) G.jtab_mem=(u8)(G.jtab+1); }
   else if(G.jtab==0){ int n=G.jr.n;
     if(n && (pr&K_LEFT)){ G.jstar=(u8)(G.jstar? G.jstar-1 : n-1); sfx(0,SEQ_BLIP); }
     if(n && (pr&K_RIGHT)){ G.jstar=(u8)(G.jstar+1>=n? 0 : G.jstar+1); sfx(0,SEQ_BLIP); } }
