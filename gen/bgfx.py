@@ -168,6 +168,14 @@ def bars(P):
             for x in range(24):
                 ch=g[y][x]
                 if ch!='.': i=(iy+y)*W+ix+x; P.b[i]=tone[ch]; P.day[i]=None; P.night[i]=None
+# v8.3k: a mouse hole in the skirting (the mouse that lives there peeks out now and then: ext.c)
+MH_X, MH_Y = 150, 100
+for y in range(MH_Y-8, MH_Y+1):
+    for x in range(MH_X-5, MH_X+6):
+        e=((x-MH_X)/4.6)**2+((y-MH_Y)/7.6)**2
+        if e<=1:
+            c=(40,30,34) if e<0.62 else (92,66,58)
+            R.put(x,y,c,nightify(c))
 bars(R)
 
 # ------------------------------------------------------------------ YARD
@@ -293,6 +301,20 @@ def yard(base,night):
     for (x,y0,L) in ((76,67,7),(80,67,5),(69,64,4)):                     # a few hanging leafy strands
         for k in range(L):
             i=(y0+k)*W+x+(k//3)%2; P.b[i]=CAN[0] if k%2 else CAN[1]; P.day[i]=None; P.night[i]=None
+    # v8.3k: a fairy door in the roots, centred on the trunk, with a sprig of moss, a stepping stone and a toadstool
+    def yn(c): return clamp((c[0]*0.36+8, c[1]*0.42+14, c[2]*0.55+44))
+    l,r=_TROW.get(96,(14,23)); FX=(l+r)//2; FY=99
+    for y in range(FY-8,FY+1):
+        for x in range(FX-4,FX+5):
+            e=((x-FX)/3.5)**2+((y-FY)/7.6)**2
+            if e<=1:
+                c=(70,46,34) if e>0.62 else ((206,146,86) if (x-FX)%2 else (186,126,70))
+                P.b[y*W+x]=TR[0]; P.put(x,y,c,yn(c))
+    P.put(FX+1,FY-3,(255,220,110),(255,200,96))                     # its knob (it glints at night too)
+    for (dx,dy) in ((0,-8),(-1,-7),(1,-7)): P.b[(FY+dy)*W+FX+dx]=TR[0]; P.put(FX+dx,FY+dy,(120,180,90),yn((120,180,90)))
+    for dx,c in ((-1,(150,150,160)),(0,(170,170,180)),(1,(150,150,160))): P.put(FX+dx,FY+1,c,yn(c))
+    for (dx,dy,c) in ((10,0,(246,238,222)),(10,-1,(236,80,80)),(9,-1,(236,80,80)),(11,-1,(236,80,80)),(10,-2,(236,80,80))): P.put(FX+dx,FY+dy,c,yn(c))
+    P.put(FX+10,FY-1,(255,255,255),yn((255,255,255)))
     # house: siding shade, under-roof shadow, roof edges, bevelled door, knob glint
     for y in range(28,132):
         for x in range(212,240):

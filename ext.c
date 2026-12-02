@@ -1881,6 +1881,60 @@ static int xfy(int e,int y){ const s16 *f=DEC_XF[e]; return f[3]+(y-f[1])*f[4]/4
 static void xfill(int e,int x,int y,int w,int h,int c){ int k=DEC_XF[e][4]; int W=w*k/4, H=h*k/4; fill(xfx(e,x),xfy(e,y),W<1?1:W,H<1?1:H,c); }
 static void xpset(int e,int x,int y,int c){ pset(xfx(e,x),xfy(e,y),c); }
 static const s8 SINE16[16]={0,3,6,7,8,7,6,3,0,-3,-6,-7,-8,-7,-6,-3};
+
+// ================================================================== v8.3k: little lives (just to look at)
+// Each comes now and then on its own slow cycle (from sky_t, so nothing to keep): in the room the mouse at its hole in
+// the skirting (the hole is part of the room picture), a spider on its thread, a bird on the sill outside by day, a dust
+// bunny by the piece under the window, and the dollhouse's doll (it waves from a window; by day it walks out and back);
+// in the yard by day a squirrel peeking round the trunk, a ladybug on the fence rail and a butterfly. (The fairy door
+// in the tree's roots is part of the yard picture.)
+static void doll_at(int x,int y,int step){   // the doll, 6x10 (x,y its top-left)
+  fill(x+2,y,2,1,C_BROWN2); fill(x+1,y+1,4,1,C_BROWN2); fill(x+1,y+2,1,1,C_BROWN2); fill(x+4,y+2,1,1,C_BROWN2);
+  fill(x+2,y+2,2,2,C_CREAM); pset(x+2,y+2,C_OUTLINE); pset(x+3,y+2,C_OUTLINE);
+  fill(x+1,y+4,4,1,C_SKY); fill(x,y+5,6,1,C_SKY); fill(x+1,y+6,4,1,C_SKY);
+  int a= step? 0 : 1, b= step? 5 : 4;
+  fill(x+a,y+7,1,2,C_CREAM); fill(x+b,y+7,1,2,C_CREAM); pset(x+a,y+9,C_OUTLINE); pset(x+b,y+9,C_OUTLINE);
+}
+static void lives_room(void){
+  u32 t=G.sky_t;
+  { u32 p=t%1200u;                                   // the mouse peeks out of its hole
+    if(p<180){ int X=150, Y=100, up= p<20? (int)p/5 : p>160? (int)(180-p)/5 : 4;
+      int y=Y-up; fill(X-2,y,5,up,C_GRAY); fill(X-1,y-1,3,1,C_GRAY);
+      if(up>=3){ pset(X-2,y-2,C_PINK); pset(X+2,y-2,C_PINK); pset(X-1,y,C_OUTLINE); pset(X+1,y,C_OUTLINE); pset(X,y+1,C_PINK);
+        if((p>>4)&1){ pset(X-3,y+1,C_LTEXT); pset(X+3,y+1,C_LTEXT); } } } }
+  { u32 p=(t+600)%1800u;                             // the spider lets itself down and climbs back
+    if(p<420){ int y= p<120? 28+(int)p*18/120 : p<300? 46+(((p>>4)&1)) : 46-(int)(p-300)*18/120;
+      fill(206,28,1,y-28,C_GRAY); fill(205,y,3,2,C_OUTLINE); pset(204,y-1,C_OUTLINE); pset(208,y-1,C_OUTLINE); pset(204,y+2,C_OUTLINE); pset(208,y+2,C_OUTLINE); } }
+  if(!is_night()){ u32 p=(t+1000)%2700u;             // a bird on the sill, outside, by day: it hops along and flies off
+    if(p<300){ int x=30+(p>150? 8 : 0)+(p>280? (int)(p-280) : 0), y=76-(p>280? (int)(p-280)/2 : 0)-((p>>3)&1&(p<20));
+      fill(x,y,4,3,C_BLUE); fill(x+3,y-2,2,2,C_BLUE); pset(x+5,y-1,C_ORANGE); pset(x+4,y-2,C_OUTLINE); pset(x+1,y+3,C_OUTLINE); pset(x+2,y+3,C_OUTLINE); } }
+  if(deco_get(0)!=0xFF){ u32 p=(t+300)%1500u;        // a dust bunny rolls out beside the piece under the window, and back
+    if(p<240){ int x= p<120? 80+(int)p/20 : 86-(int)(p-120)/20, y=121;
+      fill(x,y,4,2,C_GRAY); pset(x+1,y-1,C_GRAY); pset(x+2,y-1,C_LTEXT); pset(x-1,y+1,C_LTEXT); pset(x+4,y,C_LTEXT); } }
+  if(deco_get(1)==IT_DOLLHOUSE){ u32 p=(t+200)%2400u;   // the dollhouse's doll
+    if(p<150){ fill(189,96,9,6,C_OUTLINE); fill(190,97,7,4,C_BROWN2); pset(189,96,C_ORANGE); pset(197,96,C_ORANGE);   // a window opens...
+      fill(192,96,3,1,C_BROWN2); fill(192,97,3,2,C_CREAM); pset(192,97,C_OUTLINE); pset(194,97,C_OUTLINE);           // ...and it looks out,
+      if((p>>4)&1) pset(196,96,C_CREAM); }                                                                             // waving
+    else if(!is_night() && p>=600 && p<1200){ int q=(int)(p-600), x;                                                    // by day it walks out and back
+      if(q<30) x=174; else if(q<300) x=174-(q-30)/6; else if(q<330) x=129; else if(q<570) x=129+(q-330)*45/240; else x=174;
+      int y= (q<30 || q>=570)? 96 : 103;
+      doll_at(x,y,(q>>3)&1); }
+  }
+}
+static void lives_yard(void){
+  if(is_night()) return;
+  u32 t=G.sky_t;
+  { u32 p=t%1500u;                                   // a squirrel peeks round the trunk
+    if(p<200){ int X=25, Y=78, o= p<20? (int)p/7 : p>180? (int)(200-p)/7 : 3;
+      fill(X,Y,o,4,C_TERRA); pset(X,Y-1,C_TERRA); if(o>=2){ pset(X+1,Y+1,C_OUTLINE); pset(X+o-1,Y+2,C_CREAM); }
+      fill(X-1,Y+4,2,4,C_BROWN2); pset(X,Y+8,C_BROWN2); } }
+  { int r=(int)((t>>3)%120u), x= r<60? 140+r : 260-r;   // a ladybug crawls along the fence's top rail
+    fill(x,78,3,2,C_RED); pset(x+1,78,C_OUTLINE); pset(r<60? x+3 : x-1,79,C_OUTLINE); }
+  { int r=(int)((t>>1)%240u), x= r<120? 60+r : 300-r, y=66+SINE16[(t>>3)&15]+(SINE16[(t>>2)&15]>>2), w=(t>>2)&1;   // a butterfly
+    pset(x,y,C_OUTLINE); pset(x,y+1,C_OUTLINE);
+    if(w){ fill(x-2,y-1,2,2,C_PINK); fill(x+1,y-1,2,2,C_PINK); pset(x-2,y+1,C_LILAC); pset(x+2,y+1,C_LILAC); }
+    else { fill(x-1,y-1,1,2,C_PINK); fill(x+1,y-1,1,2,C_PINK); } }
+}
 static void draw_decor(int anim){
   for(int s=0;s<7;s++){
     if(YARD_SLOT(s)!=G.outside) continue;
@@ -4784,8 +4838,8 @@ void hook_bg_copy(void *dst, const void *src){
   if(!G.outside && G.st_baked!=(u8)(stand_on()? stand_spot()+1 : 0)) G.bg_state=0;   // the stand came, or moved
   if(G.bg_state!=want) build_bg(want);
   O_DMACOPY(dst, YARD_BG);
-  if(G.outside){ draw_sky(0); if(SCENE!=3) garden_draw(G.yard_night); draw_decor(1); draw_outside_extras(); yard_poops(); }
-  else { win_open_pre(); draw_sky(1); win_open_post(); draw_decor(1); room_poops(); lantern_draw(); }
+  if(G.outside){ draw_sky(0); if(SCENE!=3) garden_draw(G.yard_night); draw_decor(1); draw_outside_extras(); lives_yard(); yard_poops(); }
+  else { win_open_pre(); draw_sky(1); win_open_post(); draw_decor(1); lives_room(); room_poops(); lantern_draw(); }
 }
 
 // ---- HOW TO PLAY pages (drawn in the original's style)

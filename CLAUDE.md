@@ -411,6 +411,12 @@ Other details:
   room for the TV film. Old saves zero it first (before the other conversions). `SHOP_POOL` has `POOL_N` 50; a critter
   still opens at most 27 (`grant_level` stops at 27). `G.bag_list` moved to the end of `State` (it's `IT_COUNT` long);
   `bag_old[44]` keeps the old layout, which the tests' old-ROM conversions rely on.
+- **v8.3k (stage 3): little lives**, just to look at: `lives_room()` (after `draw_decor(1)` in the room) and
+  `lives_yard()` (by day, after `draw_outside_extras`), each on its own slow cycle from `G.sky_t` (no state): the mouse
+  at its hole in the skirting (x 150, y 100: the hole is in the room picture, `gen/bgfx.py` `MH_X`), a spider on its
+  thread (x 206), a bird on the sill outside by day, a dust bunny beside the piece under the window, the dollhouse's
+  doll (`doll_at`: it waves from a window; by day it walks out of the door and back); in the yard a squirrel at the
+  trunk, a ladybug on the fence rail and a butterfly. The fairy door is in the yard picture (centred on the trunk).
 - **New good-side secret rules** (grown-up only, counted while `grown_now()`, reset by `secret_counts_reset()` when its
   grown-up days start): Sunpuff = an Oakhart in the yard with `PET_CLOCK` < 150 on 3 days (`Dex.yard`, the day marker
   in `Life.pad`; "BASKS IN THE MORNING SUN!"); Glimmer = a Dunerose with 8 fireflies in the lantern in one night
