@@ -341,13 +341,18 @@ def BOOKSHELF(c):
     c.ellipse(163.5, 47.5, 2.6, 4.5, 'cac'); c.ellipse(160.8, 48.5, 1.2, 2.2, 'cac'); c.ellipse(166, 47, 1.2, 2, 'cac')
     c.px(163, 42, (250, 150, 190))
 
-@item('PORTRAIT', {'gold': ramp((240, 196, 90)), 'bg': ramp((250, 236, 216))})
-def PORTRAIT(c):
+@item('PORTRAIT', {'gold': ramp((240, 196, 90)), 'rose': ramp((240, 170, 190))})
+def PORTRAIT(c):   # v8.3n: a rose backdrop with a soft vignette, three little hearts and sparkles (was plain cream)
     bevel(c, 127, 36, 30, 28, 'gold', 2, r=2)
     for (x, y) in ((127, 36), (153, 36), (127, 60), (153, 60)): bevel(c, x, y, 4, 4, 'gold', 1, r=1)
     bevel(c, 130, 39, 24, 22, 'gold', 3)
     for yy in range(40, 60):
-        for xx in range(131, 153): tp(c, xx, yy, 'bg', 1 if yy < 46 else 2 if yy < 54 else 3)
+        for xx in range(131, 153):
+            e = max(abs(xx+0.5-142)/11, abs(yy+0.5-50)/10)
+            tp(c, xx, yy, 'rose', 1 if e < 0.55 else 2 if e < 0.85 else 3)
+    for (hx, hy) in ((134, 43), (149, 52), (135, 56)):
+        for dx, dy in ((0, 0), (2, 0), (0, 1), (1, 1), (2, 1), (1, 2)): c.px(hx+dx-1, hy+dy-1, (255, 236, 244))
+    for (sx, sy) in ((150, 42), (133, 50), (146, 57)): c.px(sx, sy, (255, 255, 236))
     for x in range(131, 153, 2): c.px(x, 36, (255, 246, 200))
 
 @item('MIRROR', {'gold': ramp((240, 196, 90)), 'glass': ramp((200, 226, 246))})
@@ -561,7 +566,21 @@ def _bbox(c):
 def _copy(c, c2, sx, sy, X, Y, pid_add=0):
     c2.mat[Y][X] = c.mat[sy][sx]; c2.tone[Y][X] = c.tone[sy][sx]; c2.flat[Y][X] = c.flat[sy][sx]
     c2.d[Y][X] = c.d[sy][sx]; c2.pid[Y][X] = c.pid[sy][sx] + pid_add
+# v8.3n: the spot under the picture (and the picture) 16 px further left, the wall spot 8 px, the corner 4 px, so the
+# corner pieces don't crowd the TV's spot or hug the corner (ext.c's S1DX/SWDX/SCDX must match; bgfx.py moves the frame)
+SPOT_DX = {**{n: -16 for n in ('RADIO', 'TV', 'PIANO', 'ARCADE', 'FIREPLACE', 'RECORD', 'DOLLHOUSE')},
+           **{n: -8 for n in ('CLOCK', 'BOOKSHELF', 'PORTRAIT', 'MIRROR', 'GUITAR', 'STARCHART', 'DREAM')},
+           **{n: -4 for n in ('FISHBOWL', 'PLANT0', 'PLANT1', 'PLANT2', 'TERRARIUM', 'SAKURA')}}
 def placed_canvas(name):
+    c, ramps = _placed_canvas(name); dx = SPOT_DX.get(name, 0)
+    if not dx: return c, ramps
+    c2 = SC()
+    for y in range(160):
+        for x in range(240):
+            if c.mat[y][x] is not None and 0 <= x+dx < 240: _copy(c, c2, x, y, x+dx, y)
+    c2.part = c.part; a, b, nx, ny, s = XF[name]; XF[name] = (a, b, nx+dx, ny, s)
+    return c2, ramps
+def _placed_canvas(name):
     """the piece's canvas at its new place (and its ramps), with any stand drawn under it"""
     fn, ramps = D[name]; c = SC(); fn(c); ramps = dict(ramps or {'_': ramp((0, 0, 0))})
     pl = PLACE.get(name)

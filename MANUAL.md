@@ -140,14 +140,14 @@ A night without water doesn't harm it; it just waits a night longer. Blooms are 
 | Colour | Grows for a critter that is... |
 |---|---|
 | SILVER | well cared for all round |
-| ROSE | played with a lot |
+| ROSE | played with a lot (most of its care is play) |
 | GOLD | outside a lot |
 | SKY | kept nice and clean |
 | MINT | well fed |
 
 **Rare forms.** Now and then a bloom opens as something rarer: **Starbloom**, **Moon Lily**, **Twinglow** or **Aurora**. A rare form is only decided when it blooms, so it's always a surprise. Each one has a riddle in the journal's GARDEN tab. The Twinglow grows two blooms on one stem, in two colours that are different every time.
 
-**Night visitors.** While at least one moonflower glows, visitors come to see them: one to three each night, more when more are in bloom. There are eight regulars (moth, mole, frog, hedgehog, bat, owl, snail and cricket) and two rare guests (the luna moth and the silver fox). The fox is shy, and only comes when two or more flowers glow.
+**Night visitors.** While at least one moonflower glows, visitors may come to see them: with one flower glowing, a visitor comes about every other night; with two or three, one or two come each night. Each has its own spot in the yard and its own little routine: the owl flies between its fence post and the tree's branch, the bat naps upside down under the branch, the fox dozes by the fence. There are eight regulars (moth, mole, frog, hedgehog, bat, owl, snail and cricket) and two rare guests (the luna moth and the silver fox). The fox is shy, and only comes when two or more flowers glow.
 
 ## Fireflies
 
@@ -382,7 +382,7 @@ The journal keeps a record of every critter and is never cleared. Open it from t
 
 **Why does the moon look different?** It goes through its phases over eight nights. Some rare moonflowers care about that.
 
-**How do I find the rare visitors?** Keep moonflowers blooming. The luna moth visits now and then; the silver fox only when two or more flowers glow.
+**How do I find the rare visitors?** Keep moonflowers blooming. Both are rare: the luna moth comes about one night in sixteen, and the silver fox about one night in twenty-four, only when two or more flowers glow.
 
 **What does FAST do?** Everything runs 2.5 times as fast: days, needs, growing up and the garden. Switch it off in the START menu whenever you like.
 

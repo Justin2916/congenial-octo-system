@@ -20,7 +20,7 @@ _box={(x,y):ROOM[y*W+x] for y in range(_py0,_y1+1) for x in range(_x0,_x1+1)}   
 for (x,y) in _box: ROOM[y*W+x]=ROOM[(_py0-3)*W+x]          # the wall behind it (its stripes run straight down)
 # v8.3i: a new, smaller frame for the painting (gen/picture.py), hung a little higher so nothing under it touches it:
 # x 168-201, y 30-57, 2 px of wood round the 30x24 painting (ext.c draws it at 170,32), on a short cord from the top
-FR_X0, FR_Y0, FR_W, FR_H = 168, 30, 34, 28
+FR_X0, FR_Y0, FR_W, FR_H = 152, 30, 34, 28   # v8.3n: 16 px further left, with the spot under it (ext.c draws the painting at 154,32)
 for y in range(FR_Y0, FR_Y0+FR_H):
     for x in range(FR_X0, FR_X0+FR_W):
         edge = x in (FR_X0, FR_X0+FR_W-1) or y in (FR_Y0, FR_Y0+FR_H-1)
@@ -110,13 +110,23 @@ for side,(c0,c1) in enumerate(((fx0-3,fx0+7),(fx1-7,fx1+3))):
         mid=(c0+c1)/2
         for y in range(gy0-6, fy1+5-int(abs(x-mid)//2)):
             if 80<=R.idx(x,y)<=83: continue
-            if x in (c0,c1): c=CUR[2]
-            elif (x-c0)%3==0: c=CUR[1]
-            elif (x-c0)%3==1 and y<gy0+2: c=CUR[3]
-            else: c=CUR[0]
+            # v8.3n: soft folds (gathered tighter at the tie-back), a gold tie-back, a gathered hem
+            f=(x-c0)/(c1-c0); g=0.6 if 58<=y<=66 else 1.0
+            s=math.sin((f*3.2*g+(y-34)*0.004)*math.pi*2)
+            c=lt(CUR[0],0.26*s) if s>0 else dk(CUR[0],-0.40*s)
+            if x in (c0,c1): c=dk(CUR[0],0.35)
+            if y>=fy1+2 and (x-c0)%3==1: c=dk(c,0.25)
+            if 61<=y<=63: c=(236,200,120)
+            elif y==64: c=dk(c,0.3)
             R.put(x,y,c,nightify(c))
     rod_y=gy0-7
 for x in range(fx0-5,fx1+6): R.put(x,gy0-7,dk(DAYC[5],0.2),dk(NIGHTC[5],0.2)); R.put(x,gy0-8,lt(DAYC[5],0.2),lt(NIGHTC[5],0.1))
+for cx in (fx0-7,fx1+7):   # v8.3n: the rod's round ends, and rings where the drapes hang from it
+    for (dx,dy) in ((0,-1),(-1,0),(0,0),(1,0),(0,1),(-1,-1),(1,-1),(-1,1),(1,1)):
+        c=lt(DAYC[5],0.35) if (dx,dy)==(-1,-1) else dk(DAYC[5],0.15); cn=lt(NIGHTC[5],0.2) if (dx,dy)==(-1,-1) else dk(NIGHTC[5],0.15)
+        R.put(cx+dx,gy0-7+dy,c,cn)
+for (c0,c1) in ((fx0-3,fx0+7),(fx1-7,fx1+3)):
+    for x in range(c0+1,c1,3): R.put(x,gy0-6,dk(DAYC[5],0.3),dk(NIGHTC[5],0.3)); R.put(x,gy0-9,dk(DAYC[5],0.2),dk(NIGHTC[5],0.2))
 for x in range(fx0,fx1+1):
     for y in (fy1+1,fy1+2):
         if R.idx(x,y) in WALLS: R.set(x,y,lambda c,n,y=y: dk(c,0.28 if y==fy1+1 else 0.14))
@@ -132,6 +142,30 @@ for x in range(px0+2,px1+3):
 for y in range(py0+2,py1+3):
     for x in (px1+1,px1+2):
         if R.idx(x,y) in WALLS: R.set(x,y,lambda c,n,x=x: dk(c,0.20 if x==px1+1 else 0.10))
+# v8.3n: depth and texture: shade under the ceiling and toward the corners, a small four-petal wallpaper motif, a
+# shadow under the dado rail, raised panels on the wainscot; the window's frame shows the wall's thickness, and a
+# deeper sill
+CURX=((fx0-3,fx0+7),(fx1-7,fx1+3))
+def _curt(x,y): return any(a<=x<=b for a,b in CURX) and gy0-6<=y<=fy1+6
+for y in range(28,floor_top):
+    for x in range(W):
+        if R.idx(x,y) not in WALLS or _curt(x,y): continue
+        if y<83:
+            sh=max(0.0,0.22-0.022*(y-28))+max(0.0,0.14-0.0047*min(x,239-x)); u,v=(x+6)%12,(y-28)%12
+            mot=-0.10 if (u,v) in ((6,5),(6,7),(5,6),(7,6)) else 0.10 if (u,v)==(6,6) else 0
+            R.set(x,y,lambda c,n,sh=sh,mot=mot: (lt(dk(c,sh),mot) if mot>0 else dk(dk(c,sh),-mot)))
+        elif y==87: R.set(x,y,lambda c,n: dk(c,0.18))
+        elif 89<=y<=97:
+            k=x%30
+            if 3<=k<=26:
+                t= -0.16 if (y==89 or k==3) else 0.14 if (y==97 or k==26) else 0.04
+                R.set(x,y,lambda c,n,t=t: dk(c,-t) if t<0 else lt(c,t))
+for y in range(gy0-4,fy1+1):
+    for x in range(fx0,fx1+1):
+        if R.idx(x,y)!=8: continue
+        if gy0-4<=y<gy0 or (x<gx0 and x>=gx0-3): R.set(x,y,lambda c,n: dk(c,0.22))   # the reveal (top, left)
+for x in range(fx0-2,fx1+3):
+    if R.idx(x,fy1-1) in {8}|WALLS and not _curt(x,fy1-1): R.set(x,fy1-1,lambda c,n: lt(c,0.25))
 # sunbeam (moonbeam at night): the window opening, slid down and to the right, so the shaft starts at the glass and
 # lands on the floor as a patch the shape of the window; it thins out (sparser dither) toward its edges and far end
 K=0.9
@@ -169,7 +203,7 @@ def bars(P):
                 ch=g[y][x]
                 if ch!='.': i=(iy+y)*W+ix+x; P.b[i]=tone[ch]; P.day[i]=None; P.night[i]=None
 # v8.3k: a mouse hole in the skirting (the mouse that lives there peeks out now and then: ext.c)
-MH_X, MH_Y = 150, 100
+MH_X, MH_Y = 199, 100   # v8.3n: in the gap between the TV's spot and the corner (was 150)
 for y in range(MH_Y-8, MH_Y+1):
     for x in range(MH_X-5, MH_X+6):
         e=((x-MH_X)/4.6)**2+((y-MH_Y)/7.6)**2

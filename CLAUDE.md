@@ -46,7 +46,7 @@ in the extension uses the RAM just after it, but check the size if you add a lot
 The test emulator: `./emu` (built by `build.sh`). Usage: `emu rom.gba script [sram]`. It writes SRAM back
 to the save file, so always copy a save first (the tests do this).
 
-`python3 tests/run_tests.py <sections...>`. There are 244 checks (as of v8.3l).
+`python3 tests/run_tests.py <sections...>`. There are 247 checks (as of v8.3m).
 Run them in batches, each taking up to about 10 minutes:
 
 1. `fidelity film`: since v8.3, the care pace (seconds per hunger and happy heart); the old v7 clock match is retired
@@ -443,6 +443,24 @@ Other details:
   `dex_open` clears `G.jg_key` (the yard screen reuses SCRATCH_BG, so a stale garden page cache showed only the
   visitors). Asleep in the room with no bed and the jar's stand under the window, the critter lies at x >= `STAND_CLEAR`
   (46), its Zs moved with it (`G.zz_dx`).
+- **v8.3n:** the rose moonflower's weight is `play*150/n` (was 300: play must be about 2/3 of its care for the full
+  chance). Night visitors (`garden_pick_visitors`): 1 bloom brings none or one (1/2), 2-3 blooms one or two; the luna
+  moth 1 night in 16 (only when one comes at all), the fox 1 in 24 with 2+ blooms. **Visitor routines:** `visitor_draw`
+  gives each its own slow timeline (t = `G.gt`, frames) and its own spot or lane: moth round the first bloom (lands on
+  it), luna moth round the bloom furthest from it (`far_bloom`; rests on it), mole x 184 by the house, frog x 98-112
+  (base 117), hedgehog the front lane x -24..70 (rolls into a ball), snail the front lane x 104-176 (shiny trail, tucks
+  in), cricket x 176/188 (base 112, `GS_NOTE`), fox x 160 (base 100; yawns, dozes with `GS_ZZ`), owl on the post at
+  (187,53), flying to the branch at (60,40) and back (`owl_fly`), bat hanging under the branch at x 49, y 63, and
+  flying round the sky. New frames are appended to each visitor in `gen/garden_art.py` (so the journal's `GSEQ` loops
+  are unchanged): owl 4-5 flying, fox 4 yawn 5 doze, bat 3-4 hanging, hedgehog 3 ball, snail 3 shell, frog 4 tongue,
+  mole 7 dirt. **The portrait** has a rose backdrop with hearts and sparkles. **Spots moved** (`SPOT_DX` in
+  `gen/decor.py`, applied after placement, XF moved with it): the spot under the picture -16 (ext.c `S1DX`), the wall
+  -8 (`SWDX`), the corner -4 (`SCDX`); the painting's frame is at 152,30 (ext.c draws the painting at 154,32), the
+  mouse hole at x 199 (`MH_X`, ext.c `MOUSE_X`), between the TV's spot and the corner. The v8.3j pieces' moving bits
+  and the TV's film and ticket add these offsets by hand. **Room depth** (`gen/bgfx.py`): shade under the ceiling and
+  toward the corners, a four-petal wallpaper motif every 12 px, a shadow under the dado rail, raised panels on the
+  wainscot, the window's reveal and a lit sill, folded drapes with tie-backs and a gathered hem, the rod's round ends
+  and rings (all inside the room's 52 colours; the glass itself is the clock's sky, so it can't take glints).
 - **New good-side secret rules** (grown-up only, counted while `grown_now()`, reset by `secret_counts_reset()` when its
   grown-up days start): Sunpuff = an Oakhart in the yard with `PET_CLOCK` < 150 on 3 days (`Dex.yard`, the day marker
   in `Life.pad`; "BASKS IN THE MORNING SUN!"); Glimmer = a Dunerose with 8 fireflies in the lantern in one night

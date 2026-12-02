@@ -1932,8 +1932,12 @@ static void film_tv_range(int *a,int *b){
   if(G.ext2.film_flags&FF_OPEN){ *a=0; *b=FILM_N; return; }   // (once the screening room is open, the TV plays it all)
   int p=G.ext2.film_part; if(p>FILM_PARTS-1) p=FILM_PARTS-1; *a=FILM_PART[p]; *b=FILM_PART[p+1];
 }
+#define S1DX (-16)   // v8.3n: how far the spot under the picture moved left (gen/decor.py SPOT_DX), the wall spot, the corner
+#define SWDX (-8)
+#define SCDX (-4)
+#define MOUSE_X 199  // the mouse hole (gen/bgfx.py MH_X)
 static void film_tv_draw(void){     // called while drawing the room's animations (the TV case of draw_decor)
-  if(!film_tv_on()){ fill(165,71,34,26,C_OUTLINE); return; }
+  if(!film_tv_on()){ fill(165+S1DX,71,34,26,C_OUTLINE); return; }
   int a,b; film_tv_range(&a,&b);
   if(G.film_i<a || G.film_i>=b){ G.film_i=(u16)a; G.film_tick=0; }
   if(++G.film_tick>=5){ G.film_tick=0; int n=G.film_i+1;
@@ -1941,12 +1945,12 @@ static void film_tv_draw(void){     // called while drawing the room's animation
     G.film_i=(u16)n; }
   if(G.film_dec!=G.film_i) film_tv_seek(G.film_i);
   const u8 *q=FILM_TVBUF;
-  for(int y=0;y<24;y++){ volatile u16 *row=DRAW_TARGET+(((72+y)*240+166)>>1);
+  for(int y=0;y<24;y++){ volatile u16 *row=DRAW_TARGET+(((72+y)*240+166+S1DX)>>1);
     for(int x=0;x<16;x++){ int c=*q++; row[x]=(u16)((FILM_GREY0+(c&15))|((FILM_GREY0+(c>>4))<<8)); } }
 }
 static void ticket_stub(void){      // the screening room's ticket, tucked into the TV's corner (only once it's open)
   if(!(G.ext2.film_flags&FF_OPEN) || deco_get(1)!=IT_TV || G.outside) return;
-  int x=158, y=63;
+  int x=158+S1DX, y=63;
   for(int r=0;r<7;r++) for(int c=0;c<11;c++){
     if((c==0 || c==10) && r>=2 && r<=4) continue;
     int edge= r==0 || r==6 || c==0 || c==10 || ((c==1 || c==9) && (r==1 || r==5));
@@ -2018,7 +2022,7 @@ static void doll_at(int x,int y,int step){   // the doll, 6x10 (x,y its top-left
 static void lives_room(void){
   u32 t=G.sky_t;
   { u32 p=t%1200u;                                   // the mouse peeks out of its hole
-    if(p<180){ int X=150, Y=100, up= p<20? (int)p/5 : p>160? (int)(180-p)/5 : 4;
+    if(p<180){ int X=MOUSE_X, Y=100, up= p<20? (int)p/5 : p>160? (int)(180-p)/5 : 4;
       int y=Y-up; fill(X-2,y,5,up,C_GRAY); fill(X-1,y-1,3,1,C_GRAY);
       if(up>=3){ pset(X-2,y-2,C_PINK); pset(X+2,y-2,C_PINK); pset(X-1,y,C_OUTLINE); pset(X+1,y,C_OUTLINE); pset(X,y+1,C_PINK);
         if((p>>4)&1){ pset(X-3,y+1,C_LTEXT); pset(X+3,y+1,C_LTEXT); } } } }
@@ -2032,13 +2036,13 @@ static void lives_room(void){
     if(p<240){ int x= p<120? 80+(int)p/20 : 86-(int)(p-120)/20, y=121;
       fill(x,y,4,2,C_GRAY); pset(x+1,y-1,C_GRAY); pset(x+2,y-1,C_LTEXT); pset(x-1,y+1,C_LTEXT); pset(x+4,y,C_LTEXT); } }
   if(deco_get(1)==IT_DOLLHOUSE){ u32 p=(t+200)%2400u;   // the dollhouse's doll
-    if(p<150){ fill(189,96,9,6,C_OUTLINE); fill(190,97,7,4,C_BROWN2); pset(189,96,C_ORANGE); pset(197,96,C_ORANGE);   // a window opens...
-      fill(192,96,3,1,C_BROWN2); fill(192,97,3,2,C_CREAM); pset(192,97,C_OUTLINE); pset(194,97,C_OUTLINE);           // ...and it looks out,
-      if((p>>4)&1) pset(196,96,C_CREAM); }                                                                             // waving
+    if(p<150){ fill(189+S1DX,96,9,6,C_OUTLINE); fill(190+S1DX,97,7,4,C_BROWN2); pset(189+S1DX,96,C_ORANGE); pset(197+S1DX,96,C_ORANGE);   // a window opens...
+      fill(192+S1DX,96,3,1,C_BROWN2); fill(192+S1DX,97,3,2,C_CREAM); pset(192+S1DX,97,C_OUTLINE); pset(194+S1DX,97,C_OUTLINE);           // ...and it looks out,
+      if((p>>4)&1) pset(196+S1DX,96,C_CREAM); }                                                                             // waving
     else if(!is_night() && p>=600 && p<1200){ int q=(int)(p-600), x;                                                    // by day it walks out and back
       if(q<30) x=174; else if(q<300) x=174-(q-30)/6; else if(q<330) x=129; else if(q<570) x=129+(q-330)*45/240; else x=174;
       int y= (q<30 || q>=570)? 96 : 103;
-      doll_at(x,y,(q>>3)&1); }
+      doll_at(x+S1DX,y,(q>>3)&1); }
   }
 }
 static void lives_yard(void){
@@ -2100,7 +2104,7 @@ static void draw_decor(int anim){
           for(int k=0;k<10;k++) pset(228+k/3,103-k,C_OUTLINE); fill(203,124,3,3,C_OUTLINE); fill(228,124,3,3,C_OUTLINE);
           break; }
         xpset(e,222+((G.sky_t>>5)&3),110,C_OUTLINE);
-        if(!PET[P_ASLEEP] && !PET[P_LIGHTS]){ int k=(G.sky_t>>2)&31; note_icon(206+(k>>2),96-k); if(k>12) note_icon(222-((k-12)>>2),96-(k-12)); }
+        if(!PET[P_ASLEEP] && !PET[P_LIGHTS]){ int k=(G.sky_t>>2)&31; note_icon(206+S1DX+(k>>2),96-k); if(k>12) note_icon(222+S1DX-((k-12)>>2),96-(k-12)); }
         break;
       case IT_CLOCK:
         if(!anim){ disc(146,48,11,C_OUTLINE); disc(146,48,10,C_WOOD3); disc(146,48,8,C_CREAM);
@@ -2250,17 +2254,17 @@ static void draw_decor(int anim){
         break; }
       // ---- v8.3j: the new pieces (their still art is pre-drawn; these are the moving bits)
       case IT_RECORD: {                                  // the record's shine goes round
-        int k=(int)(G.sky_t>>2)&15; pset(184+(SINE16[(k+4)&15]*7)/8, 84+SINE16[k]/8, C_GRAY); break; }
+        int k=(int)(G.sky_t>>2)&15; pset(184+S1DX+(SINE16[(k+4)&15]*7)/8, 84+SINE16[k]/8, C_GRAY); break; }
       case IT_DOLLHOUSE:                                 // its windows glow at night
         if(is_night()){ static const u8 WX[3]={173,191,191}, WY[3]={86,86,97};
-          for(int i=0;i<3;i++){ fill(WX[i],WY[i],2,4,C_ORANGE); fill(WX[i]+3,WY[i],2,4,C_ORANGE); } }
+          for(int i=0;i<3;i++){ fill(WX[i]+S1DX,WY[i],2,4,C_ORANGE); fill(WX[i]+3+S1DX,WY[i],2,4,C_ORANGE); } }
         break;
       case IT_STARCHART: {                               // its stars twinkle
         static const u8 SX[8]={131,136,141,146,144,134,139,129}, SY[8]={42,45,41,46,52,55,50,49};
-        for(int i=0;i<8;i++){ int on=(((G.sky_t>>3)+i*3)&7)==0; if(on){ pset(SX[i],SY[i],C_WHITE); pset(SX[i]-1,SY[i],C_PALEYEL); pset(SX[i]+1,SY[i],C_PALEYEL); } }
+        for(int i=0;i<8;i++){ int on=(((G.sky_t>>3)+i*3)&7)==0; if(on){ int x=SX[i]+SWDX; pset(x,SY[i],C_WHITE); pset(x-1,SY[i],C_PALEYEL); pset(x+1,SY[i],C_PALEYEL); } }
         break; }
       case IT_DREAM:                                     // a bead catches the light now and then
-        if(((G.sky_t>>4)&7)==0) pset(138,43,C_WHITE);
+        if(((G.sky_t>>4)&7)==0) pset(138+SWDX,43,C_WHITE);
         break;
       case IT_LIGHTS: {                                  // a wave of light runs along the string, bulb by bulb
         static const u8 LX[6]={88,94,100,106,112,118}, LY[6]={33,35,34,31,33,35};
@@ -2270,9 +2274,9 @@ static void draw_decor(int anim){
           else if(d==1) pset(x,y,C_PALEYEL); }
         break; }
       case IT_CHIMES: { int k=(int)(G.sky_t>>2)%24; if(k<16) pset(101,41+k,C_WHITE); break; }   // a glint runs down a tube
-      case IT_TERRARIUM: { int k=(int)(G.sky_t>>3)%14; pset(231,77+k,C_WHITE); break; }       // a drop slides down the glass
+      case IT_TERRARIUM: { int k=(int)(G.sky_t>>3)%14; pset(231+SCDX,77+k,C_WHITE); break; }       // a drop slides down the glass
       case IT_SAKURA: {                                  // petals drift down
-        for(int i=0;i<2;i++){ int t=(int)((G.sky_t+i*70)%140u); int x=210+i*14+SINE16[(t>>3)&15]/3, y=64+t/5;
+        for(int i=0;i<2;i++){ int t=(int)((G.sky_t+i*70)%140u); int x=210+SCDX+i*14+SINE16[(t>>3)&15]/3, y=64+t/5;
           if(y<97) pset(x,y,C_PINK); }
         break; }
       case IT_KPOOL: {                                   // ripples on the water
@@ -4120,7 +4124,7 @@ static int care_colour(void){
   const CareWin *w= G.dex.phase>=PH_ADULT? &G.care.adult : &G.care.grow; u32 n=w->n? w->n : 1;
   u32 s[5];
   s[GK_SILVER]= (u32)w->good*100/n;
-  s[GK_ROSE]  = (u32)w->play*300/n;
+  s[GK_ROSE]  = (u32)w->play*150/n;   // v8.3n: play must be about 2/3 of its care for the full chance (was 1/3)
   s[GK_GOLD]  = (u32)(w->yard+w->garden)*300/n;
   s[GK_SKY]   = 100 - ((u32)w->miss[K_CLEAN]*300/n>100? 100 : (u32)w->miss[K_CLEAN]*300/n);
   s[GK_MINT]  = 100 - ((u32)w->miss[K_FOOD]*300/n>100? 100 : (u32)w->miss[K_FOOD]*300/n);
@@ -4230,9 +4234,9 @@ static void garden_pick_visitors(void){
   Garden *g=&G.gdn; if(g->vis_day==(u8)G.ext.day) return;
   g->vis_day=(u8)G.ext.day; g->vis_n=0;
   int b=g_blooms(); if(!b) return;
-  int n=1+(b>=2)+(b>=3 && rnd(2)); u16 taken=0;
-  if(rnd(8)==0){ g->vis[g->vis_n++]=8; taken|=1<<8; }                 // the luna moth: rare
-  if(b>=2 && rnd(12)==0 && g->vis_n<n){ g->vis[g->vis_n++]=9; taken|=1<<9; }   // the silver fox: rarer
+  int n= b==1? (int)rnd(2) : 1+(int)rnd(2); u16 taken=0;            // v8.3n: 1 bloom: none or one; 2-3: one or two
+  if(n && rnd(16)==0){ g->vis[g->vis_n++]=8; taken|=1<<8; }            // the luna moth: rare (1 night in 16)
+  if(b>=2 && rnd(24)==0 && g->vis_n<n){ g->vis[g->vis_n++]=9; taken|=1<<9; }   // the silver fox: rarer (1 in 24, 2+ blooms)
   while(g->vis_n<n){ int v=(int)rnd(8); if(taken&(1<<v)) continue; taken|=1<<v; g->vis[g->vis_n++]=(u8)v; }
   for(int i=0;i<g->vis_n;i++){ int v=g->vis[i]; if(!g_found(GV_FIRST+v)) G.gdn.news|=8; g_find(GV_FIRST+v); }
   if(g->visits<65535) g->visits=(u16)(g->visits+g->vis_n);
@@ -4243,23 +4247,74 @@ static void luna_glow(int cx,int cy,int t){
   for(int k=0;k<16;k++){ if((k+(t/3))%4==0) continue;
     int a=(k + (t>>3))&15, r=10+(k&1)*2; pset(cx+SINE16[(a+4)&15]*r/8, cy+SINE16[a]*r*9/64, (k%3)? GP_GLOW_LUNA0 : GP_GLOW_LUNA1); }
 }
+// v8.3n: each visitor has its own slow routine and its own spot or lane in the yard, so two never share a place:
+// the moth round the first bloom, the luna moth round the bloom furthest from it, the mole by the house, the frog by
+// the path, the hedgehog along the front on the tree side, the snail along the front on the house side, the cricket
+// behind the gold patch, the fox by the fence, the owl on the last post by the house (now and then it flies to the
+// tree's branch and back), the bat in the sky and hanging under the branch. t counts frames (60 a second).
+static int far_bloom(int b){ int best=b, d=-1; for(int i=0;i<3;i++) if(G.gdn.p[i].stage==4){ int e=PATCH_X[i]-PATCH_X[b]; if(e<0) e=-e; if(e>d){ d=e; best=i; } } return best; }
+#define VF(v,k) (GVIS[v].first+(k))
+static void vis_ground(int v,int k,int x,int base,int fl){ gdraw_f(VF(v,k),x,base-GSPR[VF(v,k)].h,0,0,fl); }
+static int lerp_i(int a,int b,int f,int n){ return a+(b-a)*f/n; }        // (n is a constant at each call)
+static void owl_at(int x,int y,int t,int c){   // sitting: blinks, now and then a look aside or a fluff
+  int k= (c%200)<10? 1 : ((c%1200)>=400 && (c%1200)<480)? 2 : ((c%1200)>=700 && (c%1200)<760)? 3 : 0; (void)t;
+  gdraw(VF(5,k),x,y,0,0); }
+static void owl_fly(int x0,int y0,int x1,int y1,int f,int t){   // f of 90 frames, with an arc up
+  int x=lerp_i(x0,x1,f,90), y=lerp_i(y0,y1,f,90)-(SIN64[f*32/90]*20>>8), up=((t>>3)&1);
+  gdraw(VF(5,up? 4 : 5),x-9,y-(up? 4 : 1),0,0); }
 static void visitor_draw(int v,int t){
-  const GVis *V=&GVIS[v]; int fi=V->seq[(t/6)%V->seq_n], id=V->first+fi; const GSpr *s=&GSPR[id];
-  int b=first_bloom(), bx=PATCH_X[b], hy=PATCH_Y[b]-21, x=0, y=0, fl=0;   // (hy: the top of that bloom's head)
+  int b=first_bloom(), bx=PATCH_X[b], hy=PATCH_Y[b]-21;   // (hy: the top of that bloom's head)
+  u32 T=(u32)t;
   switch(v){
-    case 0: x=bx-6+SINE16[((t>>2)+4)&15]*12/8; y=hy-3+SINE16[(t>>2)&15]*6/8; break;            // moth: round a bloom
-    case 1: x=54; y=GROUND_Y-s->h; break;                                                       // mole (v8.3f, was the firefly): in its mound by the tree side
-    case 2: x=92; y=GROUND_Y-1-s->h+GHOP_FROG[(t/6)%8]; break;                                 // frog: by the path
-    case 3: { int p=(int)((t>>2)%340u); x= p<170? p-34 : 305-p; fl= p>=170; y=GROUND_Y+1-s->h; break; }   // hedgehog: in from the
-            // tree side, it turns before the house and trundles back (v8.3f: it used to walk off through the house)
-    case 4: x=(int)((t*2)%320)-40; y=36+SINE16[(t>>3)&15]/2; break;                            // bat: across the sky
-    case 5: x=100; y=79-s->h; break;                                                           // owl: on a fence post
-    case 6: { int p=(int)((t>>5)%200u); x= p<100? 30+p : 229-p; fl= p>=100; y=GROUND_Y+2-s->h; break; }   // snail: very slowly,
-            // there and back (v8.3f: it used to jump back to the start)
-    case 7: x=164; y=GROUND_Y-s->h+GHOP_CRICKET[(t/6)%8]; break;                                // cricket
-    case 8: x=bx+10+SINE16[(t>>3)&15]/2; y=hy-19+SINE16[((t>>2)+3)&15]/3; luna_glow(x+7,y+7,t); break;   // luna moth
-    case 9: x=128; y=GROUND_Y+1-s->h; break; }                                                  // silver fox
-  gdraw_f(id,x,y,0,0,fl);
+    case 0: { int c=(int)(T%600u);                                         // moth: flutters round its flower, then lands on it
+      if(c<480){ int x=bx-6+SINE16[((t>>3)+4)&15]*12/8, y=hy-5+SINE16[(t>>3)&15]*5/8; gdraw(VF(0,(t>>2)&1),x,y,0,0); }
+      else gdraw(VF(0,((c-480)/40)&1? 2 : 0),bx-6,hy-6,0,0);               // wings slowly open and shut
+      break; }
+    case 1: { int c=(int)(T%900u), k;                                      // mole: by the house; peeks, sniffs, looks round, flicks dirt
+      static const u16 AT[12]={240,270,300,330,450,540,630,660,690,720,750,780}; static const u8 KS[13]={0,1,2,3,4,5,6,4,7,3,2,1,0};
+      k=0; while(k<12 && c>=AT[k]) k++;
+      vis_ground(1,KS[k],184,GROUND_Y,0); break; }
+    case 2: { int c=(int)(T%1080u), x=98, k=(c%180)<8? 2 : 0, dy=0;         // frog: blinks, croaks, snaps at a firefly, hops over and back
+      if((c>=300 && c<312) || (c>=324 && c<336)) k=1;
+      if(c>=600 && c<620) k=4;
+      if(c>=840 && c<900){ x=lerp_i(98,112,c-840,60); dy=SIN64[(c-840)*32/60]*8>>8; k=3; }
+      else if(c>=900 && c<1000) x=112;
+      else if(c>=1000 && c<1060){ x=lerp_i(112,98,c-1000,60); dy=SIN64[(c-1000)*32/60]*8>>8; k=3; }
+      vis_ground(2,k,x,117-dy,0); break; }
+    case 3: { int c=(int)(T%1200u);                                        // hedgehog: along the front from the tree, a sniff, a ball, back
+      if(c<376) vis_ground(3,(c/12)&1,-24+c/4,GROUND_Y+1,0);
+      else if(c<600) vis_ground(3,(c>=436 && c<556)? 3 : ((c/15)&1)? 2 : 0,70,GROUND_Y+1,0);
+      else if(c<976) vis_ground(3,(c/12)&1,70-(c-600)/4,GROUND_Y+1,1);
+      break; }
+    case 4: { int c=(int)(T%1500u);                                        // bat: hangs under the branch, then off round the sky and back
+      if(c<600){ int k= (c>=500 && c<540)? 4 : 3; int w=GSPR[VF(4,k)].w; gdraw(VF(4,k),49-w/2,63,0,0); }
+      else if(c<1200){ int f=c-600, x=46+f*2/5, y= f<60? 63-f*27/60 : 36+SINE16[(t>>3)&15]/2; gdraw(VF(4,(t>>3)&1? 2 : 0),x-9,y,0,0); }
+      else { int f=c-1200, x=-20+f*66/300, y= f<240? 36+SINE16[(t>>3)&15]/2 : 36+(f-240)*27/60; gdraw(VF(4,(t>>3)&1? 2 : 0),x-9,y,0,0); }
+      break; }
+    case 5: { int c=(int)(T%2400u);                                        // owl: the post by the house, now and then the branch
+      if(c<1200) owl_at(187,53,t,c);
+      else if(c<1290) owl_fly(187,53,60,40,c-1200,t);
+      else if(c<2100) owl_at(60,40,t,c);
+      else if(c<2190) owl_fly(60,40,187,53,c-2100,t);
+      else owl_at(187,53,t,c);
+      break; }
+    case 6: { int c=(int)(T%900u), tuck= c<180;                            // snail: creeps along the front on the house side, tucks in
+      int tt=(int)(T/900u)*720+(c<180? 0 : c-180), p=(tt>>5)%112, back=p>=56, x= back? 216-p : 104+p;
+      for(int i=2;i<14;i+=2){ int tx= back? x+16+i : x-i; if(tx>=104 && tx<=176) pset(tx,GROUND_Y+1,GP_SKY1); }   // a faint shiny trail
+      vis_ground(6, tuck? 3 : (c<220)? 2 : ((t>>5)&1), x, GROUND_Y+2, back); break; }
+    case 7: { int c=(int)(T%600u), x=((T/600u)&1)? 188 : 176, k=0, dy=0;     // cricket: chirps (notes float up), quiet, hops
+      if(c<120){ k=((t>>2)&1); int n=c%60; gdraw(GS_NOTE,x+12+n/8,112-12-n/4,0,0); }
+      else if(c>=580){ k=2; dy=SIN64[(c-580)*32/20]*6>>8; x= ((T/600u)&1)? lerp_i(188,176,c-580,20) : lerp_i(176,188,c-580,20); }
+      vis_ground(7,k,x,112-dy,0); break; }
+    case 8: { int L=far_bloom(b), lx=PATCH_X[L], ly=PATCH_Y[L]-21, c=(int)(T%1200u), x, y, k;   // luna moth: slow loops round its own flower
+      if(c<840 || c>=1140){ x=lx-7+SINE16[(t>>4)&15]*10/8; y=ly-15+SINE16[((t>>4)+4)&15]*6/8; k=((t>>3)%3); if(k==2) k=1; }
+      else { x=lx-7; y=ly-14; k= ((c-840)%120)<40? 0 : 2; }                  // resting on it, wings now and then open
+      luna_glow(x+7,y+7,t); gdraw(VF(8,k),x,y,0,0); break; }
+    case 9: { int c=(int)(T%2400u), k=0;                                   // silver fox: by the fence; swish, twitch, yawn, a doze
+      if(c<1500 || c>=2300){ int a=c%240, e=c%360; if(a>=100 && a<120) k=1; if(e>=200 && e<208) k=2; if((c>=600 && c<660) || (c>=1300 && c<1360)) k=4; }
+      else { k=5; int n=(c-1500)%90; gdraw(GS_ZZ,164+n/10,100-12-n/6,0,0); }
+      vis_ground(9,k,160,100,0); break; }
+  }
 }
 // ---- the night garden screen
 static void build_bg(int want);
@@ -4872,7 +4927,7 @@ static void build_bg(int want){
     garden_still();   // v8.1: the flowers first, so the decor (nearer the front) is drawn over them
     u8 o=G.outside; G.outside=1; draw_decor(0); G.outside=o; DRAW_TARGET=sv; }
   else { O_DMACOPY(YARD_BG, BGX_ROOM); G.bgx_yard=0; u16 *sv=DRAW_TARGET; DRAW_TARGET=(u16*)YARD_BG;   // same picture day and night: the palette darkens it
-    { int base=C_PIC; const u8 *q=PIC_PIX; for(int y=0;y<PIC_H;y++) for(int x=0;x<PIC_W;x++) pset(170+x,32+y,base+*q++); }   // the wall picture (v8.3i: in its new, smaller frame at 168,30)
+    { int base=C_PIC; const u8 *q=PIC_PIX; for(int y=0;y<PIC_H;y++) for(int x=0;x<PIC_W;x++) pset(154+x,32+y,base+*q++); }   // the wall picture (v8.3n: its frame at 152,30)
     G.st_baked=(u8)(stand_on()? stand_spot()+1 : 0);
     if(G.st_baked){ int h=STAND_N/2, a=(G.st_baked-1)*h; for(int i=a;i<a+h;i++) pset(STAND_PIX[i][0],STAND_PIX[i][1],STAND_PIX[i][2]); }   // v8.3: the jar's stand
     u8 o=G.outside; G.outside=0; draw_decor(0); G.outside=o;

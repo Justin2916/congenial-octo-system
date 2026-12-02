@@ -37,6 +37,7 @@ for name, frames, seq, rare in A.VISITORS:
     for i, f in enumerate(frames): add('GS_' + name.replace(' ', '_') + str(i), f)
     VIS.append((name, first, len(frames), seq, rare))
 
+add('GS_NOTE', A.NOTE); add('GS_ZZ', A.ZZ)   # v8.3n
 pix = []; table = []
 for name, fr in SPRITES:
     h = len(fr); w = len(fr[0]); off = len(pix)
