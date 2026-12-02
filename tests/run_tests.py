@@ -46,7 +46,7 @@ def offsets():
               'obj': 'State,obj', 'st_seq': 'State,st_seq', 'tune': 'State,tune', 'rating': 'State,rating', 'pk_w': 'State,pk_w',
               'keep': 'State,keep', 'k_un0': 'Keep,un0', 'k_un1': 'Keep,un1', 'k_best': 'Keep,best', 'k_ok': 'Keep,ok',
               'd_unlock': 'Deco,unlock_lvl', 'names': 'State,names', 'nm': 'State,nm', 'want_name': 'State,want_name', 'nm_x': 'State,nm_x', 'd_owned': 'Deco,owned', 'd_pad': 'Deco,pad', 'e_toys': 'Ext,toys', 'e_atoy': 'Ext,active_toy', 'd_vit': 'Deco,vit_day',
-              'jr': 'State,jr', 'jtab': 'State,jtab', 'jstar': 'State,jstar', 'jcare': 'State,jcare', 'j_s': 'Journal,s', 'j_coins': 'Journal,coins', 'j_games': 'Journal,games', 'so_pend': 'State,sendoff_pending', 'retired': 'Life,retired', 'l_pad': 'Life,pad', 'more': 'State,more', 'm_rn': 'More,rn', 'm_rmiss': 'More,rmiss', 'jitem': 'State,jitem', 'm_found0': 'More,found0', 'm_found_ok': 'More,found_ok', 'm_wishes': 'More,wishes', 'wish_t': 'State,wish_t', 'wish_cd': 'State,wish_cd', 'm_spare': 'More,spare', 'e_inv': 'Ext,inv', 'dex_cur': 'State,dex_cur', 'stock': 'State,stock', 'st_cur': 'State,st_cur', 'st_page': 'State,st_page', 'm_stories': 'More,stories', 'st_pad': 'State,st_pad', 'rng': 'State,rng', 'gdn': 'State,gdn', 'gcur': 'State,gcur', 'g_found': 'Garden,found', 'g_seeds': 'Garden,seeds', 'g_vis_n': 'Garden,vis_n', 'g_vis': 'Garden,vis', 'g_vis_day': 'Garden,vis_day', 'g_spare': 'Garden,spare', 'e_day': 'Ext,day', 'gpad': 'State,gpad', 'gdetail': 'State,gdetail', 'bg_state': 'State,bg_state', 'weak_warned': 'State,weak_warned', 'outside': 'State,outside', 'gpad2': 'State,gpad2', 'dex_from': 'State,dex_from', 'gmsg': 'State,gmsg', 'ex_yard': 'State,ex_yard', 'jt_first': 'State,jt_first', 'fly': 'State,fly', 'fly_t': 'State,fly_t', 'fly_kinds': 'State,fly_kinds', 'fly_night': 'State,fly_night', 'fly_rel': 'State,fly_rel', 'fly_n': 'State,fly_n', 'fly_state': 'State,fly_state', 'fly_card': 'State,fly_card', 'jx': 'State,jx', 'jy': 'State,jy', 'jfly': 'State,jfly', 'f_x': 'Fly,x', 'f_y': 'Fly,y', 'f_k': 'Fly,k', 'f_t': 'Fly,t', 'f_live': 'Fly,live', 'spr_n': 'State,spr_n', 'spr_live': 'State,spr_live', 'spr_win': 'State,spr_win', 'win': 'State,win', 'm_pad0': 'More,pad0', 'm_pad1': 'More,pad1', 'gwater': 'State,gwater', 'e_adult': 'Ext,adult_day', 'gcur': 'State,gcur', 'gone_t': 'State,gone_t', 'jrec': 'State,jrec', 'sky_t': 'State,sky_t', 'spr_shown': 'State,spr_shown', 'room_cx': 'State,room_cx', 'room_cy': 'State,room_cy', 'ex_first': 'State,ex_first', 'cur': 'State,cur', 'jar_t': 'State,jar_t', 'jar_back': 'State,jar_back', 'st_baked': 'State,st_baked', 'gclean': 'State,gclean', 'gt': 'State,gt', 'zz_dx': 'State,zz_dx', 'ext2': 'State,ext2', 'x2_owned': 'Ext2,owned_hi', 'x2_keep': 'Ext2,keep_hi', 'x2_toys': 'Ext2,toys_hi', 'x2_film': 'Ext2,film_part'}
+              'jr': 'State,jr', 'jtab': 'State,jtab', 'jstar': 'State,jstar', 'jcare': 'State,jcare', 'j_s': 'Journal,s', 'j_coins': 'Journal,coins', 'j_games': 'Journal,games', 'so_pend': 'State,sendoff_pending', 'retired': 'Life,retired', 'l_pad': 'Life,pad', 'more': 'State,more', 'm_rn': 'More,rn', 'm_rmiss': 'More,rmiss', 'jitem': 'State,jitem', 'm_found0': 'More,found0', 'm_found_ok': 'More,found_ok', 'm_wishes': 'More,wishes', 'wish_t': 'State,wish_t', 'wish_cd': 'State,wish_cd', 'm_spare': 'More,spare', 'e_inv': 'Ext,inv', 'dex_cur': 'State,dex_cur', 'stock': 'State,stock', 'st_cur': 'State,st_cur', 'st_page': 'State,st_page', 'm_stories': 'More,stories', 'st_pad': 'State,st_pad', 'rng': 'State,rng', 'gdn': 'State,gdn', 'gcur': 'State,gcur', 'g_found': 'Garden,found', 'g_seeds': 'Garden,seeds', 'g_vis_n': 'Garden,vis_n', 'g_vis': 'Garden,vis', 'g_vis_day': 'Garden,vis_day', 'g_spare': 'Garden,spare', 'e_day': 'Ext,day', 'gpad': 'State,gpad', 'gdetail': 'State,gdetail', 'bg_state': 'State,bg_state', 'weak_warned': 'State,weak_warned', 'outside': 'State,outside', 'gpad2': 'State,gpad2', 'dex_from': 'State,dex_from', 'gmsg': 'State,gmsg', 'ex_yard': 'State,ex_yard', 'jt_first': 'State,jt_first', 'fly': 'State,fly', 'fly_t': 'State,fly_t', 'fly_kinds': 'State,fly_kinds', 'fly_night': 'State,fly_night', 'fly_rel': 'State,fly_rel', 'fly_n': 'State,fly_n', 'fly_state': 'State,fly_state', 'fly_card': 'State,fly_card', 'jx': 'State,jx', 'jy': 'State,jy', 'jfly': 'State,jfly', 'f_x': 'Fly,x', 'f_y': 'Fly,y', 'f_k': 'Fly,k', 'f_t': 'Fly,t', 'f_live': 'Fly,live', 'spr_n': 'State,spr_n', 'spr_live': 'State,spr_live', 'spr_win': 'State,spr_win', 'win': 'State,win', 'm_pad0': 'More,pad0', 'm_pad1': 'More,pad1', 'gwater': 'State,gwater', 'e_adult': 'Ext,adult_day', 'gcur': 'State,gcur', 'gone_t': 'State,gone_t', 'jrec': 'State,jrec', 'sky_t': 'State,sky_t', 'spr_shown': 'State,spr_shown', 'room_cx': 'State,room_cx', 'room_cy': 'State,room_cy', 'ex_first': 'State,ex_first', 'cur': 'State,cur', 'jar_t': 'State,jar_t', 'jar_back': 'State,jar_back', 'st_baked': 'State,st_baked', 'gclean': 'State,gclean', 'gt': 'State,gt', 'zz_dx': 'State,zz_dx', 'ext2': 'State,ext2', 'x2_owned': 'Ext2,owned_hi', 'x2_keep': 'Ext2,keep_hi', 'x2_toys': 'Ext2,toys_hi', 'x2_film': 'Ext2,film_part', 'x2_flags': 'Ext2,film_flags', 'x2_pos': 'Ext2,film_pos', 'film_i': 'State,film_i', 'cin_i': 'State,cin_i', 'mode': 'State,mode', 'help_page': 'State,help_page'}
     src = f'#include "{CK}/ext.c"\nconst unsigned TEST_OFFS[] = {{ ' + ', '.join(f'__builtin_offsetof({v})' for v in fields.values()) + ' };\n'
     c, o, b = f'{TMP}/offs.c', f'{TMP}/offs.o', f'{TMP}/offs.bin'
     open(c, 'w').write(src)
@@ -333,6 +333,7 @@ M_MINI, PH_PICK, PH_PLAY, PH_RESULT = 7, 0, 2, 3
 G_PANCAKE, G_HOP, G_GUESS, G_STARS = range(4)
 def pk(out): return peeks(out)
 def u32(b): return struct.unpack('<I', b[:4])[0]
+def u16(b): return struct.unpack('<H', b[:2])[0]
 def start(game): return [p8(PET + 0x13, 1), *OPEN_PLAY, p8(g('pick'), game), 'press A', 'wait 85']
 def popcount_keep(b): return bin(u32(b[0:4])).count('1') + (b[4] & 1)
 def pkc(v, i): return popcount_keep(v[i][1]) + bin(u32(v[i + 3][1])).count('1')   # (v8.3j: plus the pool's entries 33-49, kept in Ext2)
@@ -1087,6 +1088,48 @@ def t_yard():
         res.append([x[1][0] for x in peeks(run(ROM, sc, copy_save('adult')))])
     check('yard: the farewell comes after 8 grown-up days (not 7)', res[0] == [0, 0] and (res[1][0] == 1 or res[1][1] == 3), str(res))
 
+def t_film():
+    """v8.3l: the TV's parts, the nightfall rule, the next part on swapping the TV, the screening room"""
+    import re as _re
+    fh = open(f'{CK}/film.h').read()
+    PART = [int(v) for v in _re.search(r'FILM_PART\[FILM_PARTS\+1\]=\{([^}]*)\}', fh).group(1).split(',')]
+    N = int(_re.search(r'#define FILM_N (\d+)', fh).group(1))
+    K = g('deco', 'k_slot'); FP = g('ext2', 'x2_film'); FF = g('ext2', 'x2_flags'); FI = g('film_i'); POS = g('ext2', 'x2_pos'); CI = g('cin_i'); MODE = g('mode')
+    room_tv = ['wait 30', *[p8(K + i, 0xFF) for i in range(6)], p8(K + 1, 21), 'press A', 'waitscene 1'] + DAY + [p8(FP, 0), p8(FF, 0), 'wait 10']
+    # watching a part right through marks it watched (the TV only plays in the room: here, awake by day)
+    sc = room_tv + [*p16(FI, PART[1] - 3), 'wait 30', f'peek {FF:08x} 1', f'peek {FI:08x} 2']
+    v = pk(run(ROM, sc, copy_save('adult')))
+    check('film: v8.3l: a part played right through on the TV counts as watched (and starts again)',
+          v[0][1][0] & 1 and PART[0] <= u16(v[1][1]) < PART[1], str(v))
+    # the TV out through a nightfall marks the night; with both, swapping the TV moves on to the next part
+    sc = room_tv + ['poke32 0300004c 1dd', 'wait 300', f'peek {FF:08x} 1', p8(FF, 3), p8(K + 1, 0xFF), 'wait 4', f'peek {FP:08x} 1', f'peek {FF:08x} 1',
+                    p8(K + 1, 21), 'wait 10', f'peek {FI:08x} 2']
+    v = pk(run(ROM, sc, copy_save('adult')))
+    check('film: v8.3l: the TV out through nightfall marks it; then taking it down and back moves on to part 2',
+          v[0][1][0] & 2 and v[1][1][0] == 1 and v[2][1][0] & 3 == 0 and PART[1] <= u16(v[3][1]) < PART[2], str(v))
+    # without both marks, swapping the TV doesn't move on
+    sc = room_tv + [p8(FF, 1), p8(K + 1, 0xFF), 'wait 4', f'peek {FP:08x} 1']
+    v = pk(run(ROM, sc, copy_save('adult')))
+    check('film: v8.3l: a part watched but not through a nightfall stays (one part a day at most)', v[0][1][0] == 0, str(v))
+    # the 9th part counted: the screening room opens; R goes in, LEFT/RIGHT skip 10 s, B comes out and remembers
+    sc = room_tv + [p8(FP, 8), p8(FF, 3), 'wait 10', f'peek {FF:08x} 1', *p16(POS, 600), 'press R', 'wait 20', f'peek {MODE:08x} 1', f'peek {CI:08x} 2',
+                    'press RIGHT', 'wait 4', f'peek {CI:08x} 2', 'press LEFT', 'wait 4', 'press LEFT', 'wait 4', f'peek {CI:08x} 2',
+                    'cyc 120 cinema', 'press B', 'wait 20', f'peek {MODE:08x} 1', f'peek {POS:08x} 2']
+    out = run(ROM, sc, copy_save('adult')); v = pk(out)
+    c1, c2, c3 = u16(v[2][1]), u16(v[3][1]), u16(v[4][1])
+    check('film: v8.3l: the last part opens the screening room; R goes in where you stopped, LEFT/RIGHT skip 10 s, B comes out and remembers',
+          v[0][1][0] & 4 and v[1][1][0] == 15 and 600 <= c1 < 610 and c2 - c1 >= 120 and c3 < c2 - 200 and v[5][1][0] == 0 and abs(u16(v[6][1]) - c3) < 40, f'{v}')
+    m = _re.search(r'cinema avg busy cycles/frame: (\d+)', out); cyc = int(m.group(1)) if m else -1
+    check(f'budget: v8.3l: the screening room {cyc} cycles/frame (limit 240000 of 280896)', 0 < cyc < 240000, out[-200:])
+    out = run(ROM, room_tv + ['wait 30', 'cyc 300 tvroom'], copy_save('adult'))
+    m = _re.search(r'tvroom avg busy cycles/frame: (\d+)', out); cyc = int(m.group(1)) if m else -1
+    check(f'budget: v8.3l: the room with the TV playing {cyc} cycles/frame (limit 200000)', 0 < cyc < 200000, out[-200:])
+    # R does nothing before the screening room opens; a new egg starts the film over
+    v = pk(run(ROM, room_tv + ['press R', 'wait 10', f'peek {MODE:08x} 1'], copy_save('adult')))
+    check('film: v8.3l: before then, R by the TV does nothing', v[0][1][0] == 0, str(v))
+    v = pk(run(ROM, room_tv + [p8(FP, 5), p8(FF, 7), p8(PET + 4, 8), 'wait 5', p8(PET + 4, 0), 'wait 10', f'peek {FP:08x} 1', f'peek {FF:08x} 1'], copy_save('adult')))
+    check('film: v8.3l: a new egg starts the film over (part 1, the screening room shut)', v[0][1][0] == 0 and v[1][1][0] == 0, str(v))
+
 def t_budget():
     out = run(ROM, ['wait 30', 'cyc 120 title', 'press A', 'waitscene 1', 'wait 30', 'cyc 300 room'], copy_save('adult'))
     for label, limit in (('title', 240000), ('room', 200000)):   # (v8.3v: the story screens are switched off)
@@ -1095,7 +1138,7 @@ def t_budget():
         check(f'budget: {label} {v} cycles/frame (limit {limit} of 280896)', 0 < v < limit, out[-300:])
 
 TESTS = {'fidelity': t_fidelity, 'growth': t_growth, 'secrets': t_secrets, 'care': t_care, 'save': t_save, 'fast': t_fast,
-         'games': t_games, 'fixes': t_fixes, 'unlocks': t_unlocks, 'journal': t_journal, 'b1': t_b1, 'stories': t_stories, 'garden': t_garden, 'health': t_health, 'fly': t_fly, 'sprites': t_sprites, 'yard': t_yard, 'rebal': t_rebal, 'fuzz': t_fuzz, 'budget': t_budget}
+         'games': t_games, 'fixes': t_fixes, 'unlocks': t_unlocks, 'journal': t_journal, 'b1': t_b1, 'stories': t_stories, 'garden': t_garden, 'health': t_health, 'fly': t_fly, 'sprites': t_sprites, 'yard': t_yard, 'rebal': t_rebal, 'fuzz': t_fuzz, 'budget': t_budget, 'film': t_film}
 if __name__ == '__main__':
     pick = sys.argv[1:] or list(TESTS)
     for t in pick:

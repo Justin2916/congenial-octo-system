@@ -210,7 +210,7 @@ def _swing(c, r):
     decor.bevel(c, 32, 101, 30, 3, 'seat', 2); r['seat'] = decor.WOOD
 def _tv(c, r):
     r['scr'] = ramp((130, 200, 250)); r['sun'] = ramp((255, 210, 80)); r['gr'] = ramp((100, 190, 90))
-    decor.rect(c, 200, 97, 26, 19, 'scr', 1); decor.rect(c, 200, 111, 26, 5, 'gr', 2); decor.disc(c, 219, 102, 3, 'sun', 1)
+    decor.rect(c, 166, 72, 32, 24, 'scr', 1); decor.rect(c, 166, 89, 32, 7, 'gr', 2); decor.disc(c, 190, 78, 4, 'sun', 1)   # (v8.3l: the bigger TV)
 def _arcade(c, r):
     r['scr'] = ramp((60, 70, 170)); r['inv'] = ramp((120, 230, 170))
     decor.rect(c, 208, 84, 22, 18, 'scr', 2)

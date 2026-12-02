@@ -46,10 +46,10 @@ in the extension uses the RAM just after it, but check the size if you add a lot
 The test emulator: `./emu` (built by `build.sh`). Usage: `emu rom.gba script [sram]`. It writes SRAM back
 to the save file, so always copy a save first (the tests do this).
 
-`python3 tests/run_tests.py <sections...>`. There are 236 checks (as of v8.3j).
+`python3 tests/run_tests.py <sections...>`. There are 244 checks (as of v8.3l).
 Run them in batches, each taking up to about 10 minutes:
 
-1. `fidelity`: since v8.3, the care pace (seconds per hunger and happy heart); the old v7 clock match is retired
+1. `fidelity film`: since v8.3, the care pace (seconds per hunger and happy heart); the old v7 clock match is retired
 2. `growth secrets care save fast rebal`
 3. `games fixes unlocks journal b1 stories health`
 4. `garden budget fuzz`
@@ -417,6 +417,23 @@ Other details:
   thread (x 206), a bird on the sill outside by day, a dust bunny beside the piece under the window, the dollhouse's
   doll (`doll_at`: it waves from a window; by day it walks out of the door and back); in the yard a squirrel at the
   trunk, a ladybug on the fence rail and a butterfly. The fairy door is in the yard picture (centred on the trunk).
+- **v8.3l (stage 4): the film**, *Steamboat Willie* (1928, public domain in the US). `gen/film.py` reads the owner's
+  frames (`gen/film/frames_32x24.zip`, `frames_80x60.zip`: 5309 frames at 12 a second, 14 greys) and writes `film.bin`
+  (git-ignored; `build.sh` makes it when missing, `film.s` puts it in the ROM's `.film` section, about 4 MB) and
+  `film.h` (the frame offsets, `FILM_PART`, the greys). Each frame is the change from the last, as skip/copy runs of
+  packed 4-bit pixels; keyframes every `FILM_KEY` (120) frames and at each part's start; a one-grey flicker is held.
+  Decoded into EWRAM buffers (`FILM_TVBUF` 0x0203B000, `FILM_BIGBUF` 0x0203A000; free space below 0x0203D000). The greys
+  go in palette 48-61 (`FILM_GREY0`; the original resets 40-63 each vblank, so `hook_update` writes them back).
+  **The TV** (redrawn bigger: screen x 166-197, y 72-95) plays its part (`film_tv_draw`, in `draw_decor`) while
+  `film_tv_on()` (room, awake, lights on, not while a meal borrows 40-63). `film_watch()` (every frame): a part's
+  end reached = `FF_WATCHED`; the clock crossing 480 with the TV placed = `FF_NIGHT`; with both, taking the TV down
+  moves `Ext2.film_part` on (one a day at most); the 9th sets `FF_OPEN` (message, `ticket_stub()` on the TV's corner,
+  and the TV then loops the whole film). **The screening room** `M_CINEMA` (R by the TV once open): `cinema_open`
+  unpacks `cinema.h` (`gen/cinema.py`, run-length coded, palette 144-174) into `YARD_BG` (`bg_state` 0xEE, rebuilt on
+  leaving); `cinema_draw` draws the 80x60 frame at double size into x 40-199, y 7-126 and the critter as a silhouette
+  (`G.cin_cv`, its colours darkened in `G.cpal`); the clock is paused (no `live_update`), the music stops. B leaves
+  (`Ext2.film_pos` remembers), LEFT/RIGHT skip 120 frames. A new egg: `film_reset()`. HOW TO PLAY has 8 pages (THE TV
+  AND THE FILM). Tests: the `film` section (run it with `fidelity`), plus its budget checks.
 - **New good-side secret rules** (grown-up only, counted while `grown_now()`, reset by `secret_counts_reset()` when its
   grown-up days start): Sunpuff = an Oakhart in the yard with `PET_CLOCK` < 150 on 3 days (`Dex.yard`, the day marker
   in `Life.pad`; "BASKS IN THE MORNING SUN!"); Glimmer = a Dunerose with 8 fireflies in the lantern in one night

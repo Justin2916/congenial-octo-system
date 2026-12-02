@@ -16,3 +16,5 @@ __pycache__/
 *.wav
 *.mp3
 mgba_shot
+film.bin
+film.o

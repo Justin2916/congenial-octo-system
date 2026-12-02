@@ -487,7 +487,7 @@ static const char *const COL_TEXT[IT_COUNT]={
   "SHOWS THE TIME OF|DAY. IT'S JUST TO|LOOK AT.",
   "A SHELF OF BOOKS.|READING HEALS IT A|LITTLE. IT READS|LESS OFTEN THAN IT|PLAYS.",
   "A BOX OF TOYS AT|THE FOOT OF THE BED|(IT NEEDS THE BED).|PLAYING WITH THEM|COUNTS AS PLAY.",
-  "CARTOONS TO WATCH.|COUNTS AS PLAY, ONLY|WHILE THE LIGHTS|ARE ON.",
+  "AN OLD FILM IN 9|PARTS. SEE ONE RIGHT|THROUGH, KEEP THE TV|OUT PAST NIGHTFALL,|THEN SWAP IT.",
   "ITS OWN PICTURE!|IT LIKES TO ADMIRE|IT. JUST TO LOOK AT.",
   "STARS THAT SPIN.|JUST LOVELY TO|WATCH.",
   "A COZY GLOW.|IT HEALS IT A|LITTLE.",
@@ -659,7 +659,7 @@ static void set_special_cmap(void){
 
 // ------------------------------------------------------------------ state
 #define G_MAGIC 0xC0FFEE43u
-enum { M_NONE, M_MENU, M_EXTRAS, M_SENDOFF, M_SHOP, M_BAG, M_EAT, M_MINI, M_ALBUM, M_SURE, M_DEX, M_NAME, M_STORY, M_GARDEN, M_FLY };
+enum { M_NONE, M_MENU, M_EXTRAS, M_SENDOFF, M_SHOP, M_BAG, M_EAT, M_MINI, M_ALBUM, M_SURE, M_DEX, M_NAME, M_STORY, M_GARDEN, M_FLY, M_CINEMA };
 
 typedef struct {
   u32 magic; u16 coins; u16 day;
@@ -806,6 +806,8 @@ typedef struct {
   s16 zz_dx, zz_dy;                 // v8.3f: asleep on its bed, how far the Zs move with it (orig_render.c reads them)
   Ext2 ext2;                        // v8.3j: saved (part 11)
   u8 bag_list[IT_COUNT];            // v8.3j: the bag's rows (it was sized by IT_COUNT where bag_old is)
+  u16 film_i, film_dec, cin_i, cin_dec;   // v8.3l: the TV's frame and the one decoded into its buffer; the screening room's
+  u16 film_lastclk; u8 film_prev, film_tick, cin_tick, cin_hint, cin_cv, film_pad;   // (cin_cv: the critter's art, for its silhouette)
 #define GCLEAN_END 72                 // (frames the wave lasts)
 } State;
 
@@ -822,7 +824,7 @@ u32 ext_poops_drawn(void){ return 0; }   // v8.3: the original draws no poops (r
 #define MESS_HERE (*ext_mess_here())
 static void fly_update(u16 pr,u16 keys); static void fly_screen_draw(void); static void fly_start(void); static int fly_rounds_left(void);
 static void lantern_draw(void); static void win_open_pre(void); static void win_open_post(void); static void fly_dance(void); static void fly_morning(void); static void jr_fly_keys(u16 pr);
-#define HELP_PAGES 7   // v8.3b: DAY AND NIGHT and GOOD TO KNOW added
+#define HELP_PAGES 8   // v8.3b: DAY AND NIGHT and GOOD TO KNOW added
 
 // ------------------------------------------------------------------ small utils
 #define MOON_PH(d) (((d)+G.gdn.spare[0])&7)   // the moon's phase on day d: 0 full, 4 new (v8.3d: offset per critter)
@@ -930,6 +932,9 @@ static const Note SEQ_WISH[]    = {{1047,3,0},{1568,3,0},{2093,3,0},{2637,4,0},{
 static const Note SEQ_RUNAWAY[] = {{523,10,0},{440,10,0},{392,10,0},{330,24,0},{0,0,0}};
 #include "tunes.h"
 #include "picture.h"
+#include "film.h"
+#include "cinema.h"
+extern const u8 FILM_BIN[];        // v8.3l: film.s (gen/film.py)
 #include "bgfx.h"
 #include "decor.h"
 #include "icons.h"
@@ -1333,7 +1338,7 @@ static u16 tint_col(u16 c,const u16 *T,int a){
 }
 // the tint for this frame (0: none), and its colour; only over the room or the yard by day, dusk or dawn
 static int tint_now(const u16 **T){
-  if(title_showing() || G.mode==M_SHOP || G.mode==M_ALBUM || G.mode==M_DEX || G.mode==M_SENDOFF || G.mode==M_STORY || ra_shot()>=0) return 0;
+  if(title_showing() || G.mode==M_CINEMA || G.mode==M_SHOP || G.mode==M_ALBUM || G.mode==M_DEX || G.mode==M_SENDOFF || G.mode==M_STORY || ra_shot()>=0) return 0;
   int warm=0, a=tint_amount(&warm); if(!a) return 0;
   static const u16 DUSK[3]={256,157,99}, DAWN[3]={198,182,256};   // RGB(31,19,12) and RGB(24,22,31), x256/31
   *T= warm? DUSK : DAWN; return a*TINT_MAX>>8;
@@ -1882,6 +1887,120 @@ static void xfill(int e,int x,int y,int w,int h,int c){ int k=DEC_XF[e][4]; int 
 static void xpset(int e,int x,int y,int c){ pset(xfx(e,x),xfy(e,y),c); }
 static const s8 SINE16[16]={0,3,6,7,8,7,6,3,0,-3,-6,-7,-8,-7,-6,-3};
 
+static void crit_draw(int f,int pose,int x,int y,int sc,int flip,int night);
+// ================================================================== v8.3l: THE FILM (Steamboat Willie, 1928)
+// The TV plays it in 9 parts (32x24). A part counts once it has played right through while you watched (the TV
+// only plays in the room, awake, lights on) AND the TV stayed placed through a nightfall; taking the TV down and putting
+// it back then moves on to the next part. When the 9th counts, the screening room opens (R by the TV): the whole film
+// at 80x60, shown double size; B leaves, LEFT/RIGHT skip 10 s, and it remembers where you stopped. A new egg starts
+// over. Ext2: film_part (0-8), film_flags (1 watched, 2 nightfall, 4 the screening room is open, 8 its message is
+// waiting, 16 this part's message shown), film_pos (where the screening room stopped).
+#define FILM_TVBUF  ((u8*)0x0203B000u)    // 384 bytes: the TV's frame (packed 4-bit greys)
+#define FILM_BIGBUF ((u8*)0x0203A000u)    // 2400 bytes: the screening room's frame
+#define FILM_GREY0 48                     // the greys go in 48-61 (40-63 is free in the room; the original resets it each frame)
+#define FF_WATCHED 1
+#define FF_NIGHT 2
+#define FF_OPEN 4
+#define FF_MSG 8
+#define FF_PARTMSG 16
+static void film_decode(const u8 *src,u8 *buf,int n,int key){
+  if(key){ u32 *b=(u32*)buf; for(int i=0;i<(n>>2);i++) b[i]=0; }
+  int pos=0;
+  while(pos<n){ int c=*src++; if(c<0x80) pos+=c+1; else { int l=(c&0x7F)+1; while(l--) buf[pos++]=*src++; } }
+}
+static int film_part_key(int i){ for(int p=0;p<FILM_PARTS;p++) if(FILM_PART[p]==i) return 1; return 0; }
+static void film_tv_seek(int i){   // the TV's frame i into its buffer (its keyframes are the parts' starts)
+  int k=0; for(int p=0;p<FILM_PARTS;p++) if(FILM_PART[p]<=i) k=FILM_PART[p];
+  int from= (G.film_dec!=0xFFFF && G.film_dec<i && G.film_dec>=k)? G.film_dec+1 : k;
+  for(int j=from;j<=i;j++) film_decode(FILM_BIN+FILM_TV_OFF[j],FILM_TVBUF,384,film_part_key(j));
+  G.film_dec=(u16)i;
+}
+static void film_big_seek(int i){  // the screening room's frame i (keyframes every FILM_KEY frames and at the parts)
+  int k=i-i%FILM_KEY; for(int p=0;p<FILM_PARTS;p++) if(FILM_PART[p]<=i && FILM_PART[p]>k) k=FILM_PART[p];
+  int from= (G.cin_dec!=0xFFFF && G.cin_dec<i && G.cin_dec>=k)? G.cin_dec+1 : k;
+  for(int j=from;j<=i;j++) film_decode(FILM_BIN+FILM_BIG_AT+FILM_BIG_OFF[j],FILM_BIGBUF,2400,j%FILM_KEY==0 || film_part_key(j));
+  G.cin_dec=(u16)i;
+}
+static void film_greys(void){ for(int i=0;i<FILM_GREYS;i++) PAL[FILM_GREY0+i]=FILM_GREY[i]; }
+static int film_tv_on(void){        // the TV's screen shows the film: in the room, awake, lights on, not while food has 40-63
+  return !G.outside && deco_get(1)==IT_TV && !PET[P_ASLEEP] && !PET[P_LIGHTS] && PET[P_STAGE]>=1 && PET[P_STAGE]<=7
+      && (G.mode==M_NONE || G.mode==M_EXTRAS || (G.mode==M_MENU && !G.mn_yard) || (G.mode==M_BAG && !G.bs_yard))
+      && !(SCENE==3 && *(volatile u32*)0x03000298<=1) && SCENE!=0;   // (ANIM_KIND: a meal or snack borrows 40-63)
+}
+static void film_tv_range(int *a,int *b){
+  if(G.ext2.film_flags&FF_OPEN){ *a=0; *b=FILM_N; return; }   // (once the screening room is open, the TV plays it all)
+  int p=G.ext2.film_part; if(p>FILM_PARTS-1) p=FILM_PARTS-1; *a=FILM_PART[p]; *b=FILM_PART[p+1];
+}
+static void film_tv_draw(void){     // called while drawing the room's animations (the TV case of draw_decor)
+  if(!film_tv_on()){ fill(165,71,34,26,C_OUTLINE); return; }
+  int a,b; film_tv_range(&a,&b);
+  if(G.film_i<a || G.film_i>=b){ G.film_i=(u16)a; G.film_tick=0; }
+  if(++G.film_tick>=5){ G.film_tick=0; int n=G.film_i+1;
+    if(n>=b){ n=a; if(!(G.ext2.film_flags&FF_OPEN)) G.ext2.film_flags|=FF_WATCHED; }   // played right through: watched
+    G.film_i=(u16)n; }
+  if(G.film_dec!=G.film_i) film_tv_seek(G.film_i);
+  const u8 *q=FILM_TVBUF;
+  for(int y=0;y<24;y++){ volatile u16 *row=DRAW_TARGET+(((72+y)*240+166)>>1);
+    for(int x=0;x<16;x++){ int c=*q++; row[x]=(u16)((FILM_GREY0+(c&15))|((FILM_GREY0+(c>>4))<<8)); } }
+}
+static void ticket_stub(void){      // the screening room's ticket, tucked into the TV's corner (only once it's open)
+  if(!(G.ext2.film_flags&FF_OPEN) || deco_get(1)!=IT_TV || G.outside) return;
+  int x=158, y=63;
+  for(int r=0;r<7;r++) for(int c=0;c<11;c++){
+    if((c==0 || c==10) && r>=2 && r<=4) continue;
+    int edge= r==0 || r==6 || c==0 || c==10 || ((c==1 || c==9) && (r==1 || r==5));
+    pset(x+c,y+r, edge? C_BROWN2 : (c==3 && (r&1))? C_ORANGE : C_GOLD); }
+  static const char RG[5][4]={"RR.","R.R","RR.","R.R","R.R"};
+  for(int r=0;r<5;r++) for(int c=0;c<3;c++) if(RG[r][c]=='R') pset(x+5+c,y+1+r,C_RED2);
+}
+static void film_watch(void){       // every frame: the TV's parts, nightfall, the next part, the screening room opening
+  if(SCENE==0 || PET[P_STAGE]<1 || PET[P_STAGE]>7) return;
+  int placed= deco_get(1)==IT_TV; u8 *fl=&G.ext2.film_flags;
+  if(placed && !G.film_prev){ int a,b; film_tv_range(&a,&b); G.film_i=(u16)a; G.film_tick=0; }
+  if(!placed && G.film_prev && (*fl&(FF_WATCHED|FF_NIGHT))==(FF_WATCHED|FF_NIGHT) && G.ext2.film_part<FILM_PARTS-1){
+    G.ext2.film_part++; *fl&=(u8)~(FF_WATCHED|FF_NIGHT|FF_PARTMSG); save_all(); }
+  G.film_prev=(u8)placed;
+  u16 clk=(u16)PET_CLOCK;
+  if(placed && G.film_lastclk<480 && clk>=480 && G.film_lastclk>=400){ *fl|=FF_NIGHT; save_all(); }
+  G.film_lastclk=clk;
+  if(!(*fl&FF_OPEN) && (*fl&(FF_WATCHED|FF_NIGHT))==(FF_WATCHED|FF_NIGHT)){
+    if(G.ext2.film_part>=FILM_PARTS-1){ *fl|=FF_OPEN|FF_MSG; save_all(); }
+    else if(!(*fl&FF_PARTMSG) && SCENE==1 && G.mode==M_NONE && !MSG_TIMER){ *fl|=FF_PARTMSG;
+      char *p=scpy(G.sbuf,"PART "); sint(p,G.ext2.film_part+1); p=G.sbuf+slen(G.sbuf); scpy(p," OF 9 SEEN! SWAP THE TV.");
+      set_msg(G.sbuf); sfx(0,SEQ_COIN); }
+  }
+  if((*fl&FF_MSG) && SCENE==1 && G.mode==M_NONE && !MSG_TIMER){ *fl&=(u8)~FF_MSG; set_msg("THE WHOLE FILM! R: SCREENING ROOM"); sfx(0,SEQ_NEWSTAR); save_all(); }
+}
+static void film_reset(void){ G.ext2.film_part=0; G.ext2.film_flags=0; G.ext2.film_pos=0; G.film_dec=0xFFFF; G.film_prev=0; }
+// ---- the screening room
+static void cinema_open(u16 keys){
+  G.mode=M_CINEMA; G.cin_i= G.ext2.film_pos<FILM_N? G.ext2.film_pos : 0; G.cin_dec=0xFFFF; G.cin_tick=0; G.cin_hint=180;
+  { u8 *d=YARD_BG; const u8 *r=CIN_RLE; int o=0; while(o<38400){ int n=*r++, c=CIN_FIRST+*r++; while(n-- && o<38400) d[o++]=(u8)c; } }
+  G.bg_state=0xEE; G.suppress=keys; sfx(0,SEQ_DOOR);
+}
+static void cinema_close(u16 keys){ G.ext2.film_pos=G.cin_i; G.mode=M_NONE; G.bg_state=0; G.suppress=keys; sfx(0,SEQ_DOOR); save_all(); }
+static void cinema_update(u16 pr,u16 keys){
+  if(pr&(K_B|K_START)){ cinema_close(keys); return; }
+  if(pr&K_LEFT){ int i=G.cin_i-FILM_KEY; G.cin_i=(u16)(i<0? 0 : i); G.cin_tick=0; }
+  if(pr&K_RIGHT){ int i=G.cin_i+FILM_KEY; G.cin_i=(u16)(i>=FILM_N? FILM_N-1 : i); G.cin_tick=0; }
+  if(++G.cin_tick>=5){ G.cin_tick=0; G.cin_i=(u16)(G.cin_i+1>=FILM_N? 0 : G.cin_i+1); }
+  if(G.cin_hint) G.cin_hint--;
+}
+static void cinema_palette(void){ for(int i=0;i<CIN_N;i++) PAL[CIN_FIRST+i]=CIN_PAL[i]; film_greys(); }
+static void cinema_draw(void){
+  cinema_palette();
+  if(G.cin_dec!=G.cin_i) film_big_seek(G.cin_i);
+  DRAW_TARGET=O_BACKBUF(); O_DMACOPY(DRAW_TARGET, YARD_BG);
+  const u8 *q=FILM_BIGBUF;
+  for(int y=0;y<60;y++){
+    volatile u16 *r0=DRAW_TARGET+(((7+2*y)*240+40)>>1), *r1=r0+120;
+    for(int x=0;x<40;x++){ int c=*q++; u16 a=(u16)((FILM_GREY0+(c&15))*0x101), b=(u16)((FILM_GREY0+(c>>4))*0x101);
+      r0[2*x]=a; r0[2*x+1]=b; r1[2*x]=a; r1[2*x+1]=b; } }
+  crit_draw(G.cin_cv, POSE_IDLE, 104, 126, 2, 0, 0);   // the critter in the front row, a dark silhouette in the film's light
+  for(int i=0;i<G.cpal_n;i++){ u16 c=G.cpal[i]; int l=((c&31)+((c>>5)&31)+(c>>10))/12; G.cpal[i]=(u16)(RGB(3+l,3+l,5+l)); }
+  if(G.cin_hint) text("B: BACK   LEFT/RIGHT: SKIP",44,150,C_LTEXT);
+}
+
 // ================================================================== v8.3k: little lives (just to look at)
 // Each comes now and then on its own slow cycle (from sky_t, so nothing to keep): in the room the mouse at its hole in
 // the skirting (the hole is part of the room picture), a spider on its thread, a bird on the sill outside by day, a dust
@@ -2001,83 +2120,9 @@ static void draw_decor(int anim){
         fill(6,105,40,22,C_OUTLINE); fill(7,106,38,20,C_RED2); fill(5,103,42,5,C_OUTLINE); fill(6,104,40,3,C_GOLD);
         fill(22,112,8,6,C_GOLD); fill(23,113,6,4,C_ORANGE); fill(10,110,4,12,C_RED); fill(38,110,4,12,C_RED);
         break;
-      case IT_TV:
-        if(!anim){
-          for(int k=0;k<8;k++){ pset(206+k,94-k,C_OUTLINE); pset(226-k,94-k,C_OUTLINE); }
-          fill(197,94,38,28,C_OUTLINE); fill(198,95,36,26,C_SLATE); fill(200,97,26,19,C_OUTLINE);
-          disc(230,101,2,C_GOLD); disc(230,108,2,C_GRAY); fill(203,122,6,4,C_WOOD_DK); fill(223,122,6,4,C_WOOD_DK);
-          break; }
-        if(!PET[P_ASLEEP] && !PET[P_LIGHTS]){
-          static const u8 tvc[4]={C_SKY,C_PINK,C_MINT,C_PALEYEL};
-          int ph=(int)(G.sky_t>>5)&3; xfill(e,201,98,24,17,tvc[ph]);
-          int bx=201+(int)((G.sky_t>>1)%20u); xfill(e,bx,108,4,4,C_ORANGE); xfill(e,201,113,24,2,C_GREEN);
-          xpset(e,203+((G.sky_t>>3)&15),101,C_WHITE);
-        } else xfill(e,201,98,24,17,C_OUTLINE);
-        break;
-      case IT_PORTRAIT:
-        if(anim) break;
-        fill(127,36,30,28,C_OUTLINE); fill(128,37,28,26,C_WOOD3); fill(130,39,24,22,C_OUTLINE); fill(131,40,22,20,C_CREAM);
-        G.cpose=POSE_IDLE+1; sprite(CRITTER_SPR(PET[P_STAGE]),134,42,1,0,99); G.cpose=0; G.pstage=PET[P_STAGE];
-        break;
-      case IT_MOBILE: {
-        if(!anim){ fill(101,28,1,6,C_OUTLINE); fill(88,34,28,2,C_WOOD_DK); break; }
-        static const u8 MX[3]={89,101,113}, ML[3]={10,16,8};
-        static const s8 MS[8]={0,1,2,1,0,-1,-2,-1};
-        for(int i=0;i<3;i++){ int sw=MS[((G.sky_t>>4)+i*3)&7];
-          int L=ML[i], acc=0, x=MX[i], ad= sw<0? -sw : sw, st= sw<0? -1 : 1;
-          for(int k=0;k<L;k++){ pset(x,36+k,C_OUTLINE); acc+=ad; if(acc>=L){ acc-=L; x+=st; } }
-          int sx=MX[i]+sw, sy=36+L+2; fill(sx-2,sy,5,1,C_GOLD); fill(sx,sy-2,1,5,C_GOLD); fill(sx-1,sy-1,3,3,C_GOLD); }
-        break; }
-      case IT_LANTERN:
-        if(!anim){ fill(101,28,1,8,C_OUTLINE); fill(97,35,9,2,C_OUTLINE); disc(101,46,9,C_OUTLINE); disc(101,46,8,C_RED2);
-          for(int y=39;y<54;y+=4) fill(94,y,15,1,C_ORANGE); fill(97,55,9,2,C_OUTLINE); fill(101,57,1,6,C_GOLD); break; }
-        if(((G.sky_t>>3)&7)!=0) disc(101,46,3,C_GOLD); else disc(101,46,2,C_PALEYEL);
-        break;
-      case IT_SWING: {
-        if(!anim) break;   // (v8.3i: the branch is part of the yard picture now)
-        static const s8 SW[16]={0,1,2,3,4,3,2,1,0,-1,-2,-3,-4,-3,-2,-1};
-        int d=SW[(G.sky_t>>2)&15];
-        { int acc=0, off=0, ad= d<0? -d : d, st= d<0? -1 : 1;
-          for(int k=0;k<38;k++){ pset(36+off,63+k,C_WOOD); pset(56+off,63+k,C_WOOD); acc+=ad; if(acc>=38){ acc-=38; off+=st; } } }
-        fill(32+d,101,30,3,C_OUTLINE); fill(33+d,101,28,2,C_WOOD3);
-        break; }
-      case IT_SANDBOX:
-        if(anim) break;
-        fill(20,114,48,14,C_OUTLINE); fill(22,116,44,10,C_KHAKI); fill(20,113,48,2,C_WOOD); fill(20,126,48,2,C_WOOD);
-        fill(36,108,12,8,C_TAN); fill(34,105,4,11,C_TAN); fill(46,105,4,11,C_TAN); pset(34,104,C_TAN); pset(37,104,C_TAN); pset(46,104,C_TAN); pset(49,104,C_TAN);
-        fill(41,111,3,5,C_WOOD_DK); fill(42,98,1,8,C_OUTLINE); fill(43,98,4,3,C_RED);
-        disc(58,120,2,C_RED2); fill(56,117,1,3,C_OUTLINE);
-        break;
-      case IT_BIRDBATH: {
-        if(!anim){ fill(184,104,7,22,C_OUTLINE); fill(185,104,5,22,C_GRAY); fill(179,124,17,4,C_OUTLINE); fill(180,124,15,3,C_GRAY);
-          fill(171,96,33,9,C_OUTLINE); fill(172,97,31,7,C_GRAY); fill(174,97,27,3,C_SKY); break; }
-        int ph=(int)(G.sky_t>>6)&7; if(ph==7) break;     // sometimes the bird flies off
-        int bx = xfx(e,174 + ((ph*5)%22)), by = xfy(e,91), hop = ((G.sky_t>>3)&3)==0;   // (v8.3e: it moved back by the fence)
-        fill(bx,by-hop,5,4,C_OUTLINE); fill(bx+1,by+1-hop,3,2,C_BROWN2); pset(bx+5,by+1-hop,C_ORANGE); pset(bx+3,by+1-hop,C_OUTLINE);
-        break; }
-      case IT_GARDEN: {
-        if(anim) break;
-        fill(166,114,44,12,C_WOOD_DK); for(int x=168;x<208;x+=6) fill(x,116,3,1,C_BROWN2);
-        for(int i=0;i<5;i++){ int x=170+i*8; fill(x+1,106,1,9,C_DKGREEN); fill(x-1,108,5,2,C_GREEN); fill(x,104,3,2,C_GREEN); disc(x+1,111,2,(i&1)? C_RED : C_GREEN); }
-        for(int x=166;x<210;x+=4){ fill(x,121,2,7,C_WHITE); } fill(166,123,44,1,C_WHITE);
-        break; }
-      // ---- v5 decor
-      case IT_BEANBAG:
-        if(anim) break;
-        fill(8,125,36,3,C_WOOD_DK);
-        rrect(6,103,40,23,C_OUTLINE); rrect(7,104,38,21,C_BLUE);
-        rrect(14,107,24,6,C_ROYAL); fill(10,106,4,2,C_PALEBLUE); fill(9,109,2,3,C_PALEBLUE);
-        fill(22,120,1,4,C_ROYAL); fill(30,118,1,5,C_ROYAL);
-        break;
-      case IT_PIANO:
-        if(anim) break;
-        fill(5,91,42,3,C_OUTLINE); fill(6,92,40,1,C_RED);
-        fill(6,94,40,30,C_OUTLINE); fill(7,95,38,28,C_RED2);
-        fill(15,97,22,8,C_OUTLINE); fill(16,98,20,6,C_CREAM); fill(18,100,16,1,C_GRAY); fill(18,102,10,1,C_GRAY);
-        fill(6,107,40,8,C_OUTLINE); fill(7,108,38,6,C_WHITE);
-        for(int x=9;x<45;x+=4) fill(x,112,1,2,C_GRAY);
-        for(int x=10;x<44;x+=4) if(((x-10)>>2)%7!=2 && ((x-10)>>2)%7!=6) fill(x,108,2,4,C_OUTLINE);
-        fill(9,118,34,1,C_RED); fill(8,123,3,4,C_WOOD_DK); fill(41,123,3,4,C_WOOD_DK);
+      case IT_TV:   // v8.3l: the film (its parts; once the screening room is open, all of it)
+        if(!anim) break;
+        film_tv_draw(); ticket_stub();
         break;
       case IT_ARCADE:
         if(!anim){
@@ -2413,7 +2458,7 @@ static void track_stage(void){
     G.more.pad0=0; G.more.pad1&=(u8)~3; night_marks_reset();   // v8.2b: a new egg, a clean yard (v8.3: and fresh nights)
     G.dex.gender=(u8)rnd(2); G.dex.phase=PH_GROW; G.dex.side=0; G.dex.adult=0; G.dex.games=0; G.dex.yard=0;   // a new egg: boy or girl,
     G.dex.c_good=G.dex.c_bad=G.dex.c_sad=G.dex.c_mess=0; memset(&G.care,0,sizeof(Care));
-    G.more.rn[0]=G.more.rn[1]=0; memset(G.more.rmiss,0,sizeof(G.more.rmiss)); G.more.spare[2]=0; memset(G.names.cur,0,8); garden_reset(); dex_save(); }        // and a fresh care record
+    G.more.rn[0]=G.more.rn[1]=0; memset(G.more.rmiss,0,sizeof(G.more.rmiss)); G.more.spare[2]=0; memset(G.names.cur,0,8); garden_reset(); film_reset(); dex_save(); }        // and a fresh care record
   if(st>=3 && st<=7 && prev>=3 && prev<=7 && G.dex.phase==PH_TEEN && G.dex.adult) grown_up_done();
   if(st>=3 && st<=7 && prev==2 && G.dex.phase==PH_GROW){   // the original grew it up: it becomes a teen first
     G.dex.phase=PH_TEEN; G.dex.side=(u8)care_side(); G.dex.teen_day=(u8)G.ext.day; dex_save(); }
@@ -4481,6 +4526,9 @@ void hook_update(u32 keys){
   // the original reloads the palette every vblank (40-63 to black): put the food's colours back straight away, so
   // they are right for the whole frame on hardware, not only from wherever the draw gets to
   if(garden_palette_on()) garden_palette();   // (v8.2b: first, so the food can share the yard: it sits at 96-119 there)
+  film_watch();                                          // v8.3l: the TV's parts and the screening room
+  if(film_tv_on()) film_greys();                          // (the original resets 40-63 each vblank)
+  if(G.mode==M_CINEMA) cinema_palette();
   if(G.mode==M_EAT && G.eat_item<11) food_palette(G.eat_item);
   else if(G.mode==M_STORY) story_palette();
   else if(G.mode==M_NONE && SCENE==3 && ANIM_KIND<=1 && PET[P_STAGE]>=1 && PET[P_STAGE]<=7) food_palette(ANIM_KIND==1? FOOD_SNACK : FOOD_MEAL);
@@ -4494,6 +4542,7 @@ void hook_update(u32 keys){
       // v8.3: A skips the rest of a MEAL or SNACK: the original finishes it as usual (that's where the food counts)
       if(SCENE==3 && ANIM_KIND<=1 && (pr&K_A) && ANIM_T>4 && ANIM_T<FEED_END-1 && PET[P_STAGE]>=1 && PET[P_STAGE]<=7){ ANIM_T=FEED_END-1; G.suppress=k; }
       if(SCENE==1 && (pr&K_SELECT) && PET[P_STAGE]!=8){ G.mode=M_EXTRAS; G.cur=0; G.ex_first=0; sfx(0,SEQ_BLIP); return; }
+      if(SCENE==1 && (pr&K_R) && !G.outside && (G.ext2.film_flags&FF_OPEN) && deco_get(1)==IT_TV && !PET[P_ASLEEP] && PET[P_STAGE]>=1 && PET[P_STAGE]<=7){ cinema_open(k); return; }   // v8.3l
       if(SCENE==0){
         // the original asks "START OVER WITH A NEW SEED?" and its YES starts over (v8.3b: no second ARE YOU SURE?
         // check any more, the owner's call; M_SURE and sure_draw stay unused)
@@ -4554,6 +4603,7 @@ void hook_update(u32 keys){
     case M_STORY: story_update(pr,k); sound_tick(); break;
     case M_GARDEN: garden_update(pr,k); sound_tick(); break;
     case M_FLY: fly_update(pr,k); sound_tick(); break;
+    case M_CINEMA: cinema_update(pr,k); sound_tick(); break;
     case M_NAME: name_update(pr,k); if(G.mode==M_NAME) live_update(0); sound_tick(); break;   // time goes on, as under the hatch box
     case M_SURE:
       if(pr&(K_LEFT|K_RIGHT)){ G.sure_cur^=1; sfx(0,SEQ_BLIP); }
@@ -4804,7 +4854,7 @@ void hook_room_critter(const void *spr,int x,int y,int sc,int flip,int a5){
   G.prev_cx=x;
   G.room_cx=x; G.room_cy=y;
   if(f<0){ O_SPRITE(spr,x,y,sc,flip,a5); return; }
-  { int pose=room_pose(flip); crit_draw(pet_variant(f), pose, x, y, sc, G.facing, WALL_NIGHT());
+  { int pose=room_pose(flip); G.cin_cv=(u8)pet_variant(f); crit_draw(pet_variant(f), pose, x, y, sc, G.facing, WALL_NIGHT());
     if(f==F_FLUFFBUD) fluff_seeds(x, y, sc, G.facing, pose); else G.fb_t=0; }
 }
 // the room renderer's background copy is routed here: yard outside, sky in the window, decor inside
@@ -4843,7 +4893,7 @@ void hook_bg_copy(void *dst, const void *src){
 }
 
 // ---- HOW TO PLAY pages (drawn in the original's style)
-static const char *const HELP_TITLE[HELP_PAGES]={"HOW TO PLAY","THE ICONS","DAY AND NIGHT","GOOD TO KNOW","GROWING UP","OUTSIDE AND THE SHOP","SAYING GOODBYE"};
+static const char *const HELP_TITLE[HELP_PAGES]={"HOW TO PLAY","THE ICONS","DAY AND NIGHT","GOOD TO KNOW","THE TV AND THE FILM","GROWING UP","OUTSIDE AND THE SHOP","SAYING GOODBYE"};
 static const char *const HELP_TEXT[HELP_PAGES][8]={
   {"RAISE A CRITTER FROM A STAR-SEED!","","LEFT/RIGHT/UP/DOWN: PICK AN ICON","A: USE IT     B: CLOSE / BACK",
    "START: MENU (SPEED, SOUND, SAVE)","SELECT: OUTSIDE, BAG, SHOP, JOURNAL","WHEN THE ! ICON LIGHTS UP,","YOUR CRITTER NEEDS SOMETHING."},
@@ -4853,6 +4903,8 @@ static const char *const HELP_TEXT[HELP_PAGES][8]={
    "SOME NIGHTS A SHOOTING STAR","CROSSES THE SKY: PRESS A TO MAKE","A WISH (+5 COINS). THE MOON","CHANGES OVER EIGHT NIGHTS."},
   {"COINS: GAMES, THE YARD'S GRASS","AND WISHES. TOO MANY SNACKS MAKE","IT CHUBBY: SALAD AND HOP HOP","HELP. DECOR HELPS ONE KIND OF",
    "CARE: PLAY, REST, CLEAN, PLANTS.","'LOOKS WEAK...' MEANS CURE AND","FEED IT NOW. SECRET FORMS HAVE","RIDDLES IN THE JOURNAL'S GUIDE."},
+  {"THE TV PLAYS AN OLD FILM IN 9","PARTS. A PART COUNTS ONCE IT PLAYS","RIGHT THROUGH WHILE YOU WATCH, AND","THE TV STAYS OUT PAST NIGHTFALL.",
+   "THEN TAKE THE TV DOWN AND PUT IT","BACK FOR THE NEXT PART. AFTER ALL","9, PRESS R BY THE TV (A TICKET","SHOWS) FOR THE SCREENING ROOM!"},   // v8.3l
   {"HOW WELL IT IS CARED FOR PICKS","ITS TEEN. THE CARE IT GETS MOST","(OR MISSES MOST) PICKS WHAT IT","GROWS INTO - SEE THE STATUS CARD.",
    "20 FORMS IN THE JOURNAL!","DIRTY ROOMS AND SNACK BINGES","MAKE IT SICK. NEGLECT IT TOO LONG","AND IT RUNS AWAY, WITH NO STAR."},
   {"ONCE IT'S A CHILD, IT CAN GO OUT","TO THE YARD: TOYS, FRESH AIR AND","COINS IN THE GRASS. WHILE IT","SLEEPS, SELECT: GARDEN TO GROW",
@@ -5686,10 +5738,11 @@ void hook_render(void){
     case M_STORY:  story_draw(); break;
     case M_GARDEN: garden_screen_draw(); break;
     case M_FLY: fly_screen_draw(); break;
+    case M_CINEMA: cinema_draw(); break;
     default: break;
   }
   // background music
-  if(!PET[P_SOUNDON] || G.life.music_off) music_stop();
+  if(!PET[P_SOUNDON] || G.life.music_off || G.mode==M_CINEMA) music_stop();   // (v8.3l: the film is silent)
   else {
     int tn, v=2, night=is_night();
     if(G.mode==M_SENDOFF) tn = G.sendoff==E_WONDER? T_FAREWELL_WONDER : G.sendoff==E_GOOD? T_FAREWELL_GOOD : T_FAREWELL_SAD;

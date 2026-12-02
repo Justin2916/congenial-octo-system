@@ -224,7 +224,7 @@ Now and then, as your critter wanders past a piece of decor, it uses it and you 
 | Frisbee (yard toy) | 40 | A catch counts as double play. |
 | Radio | 60 | Dancing counts as play. |
 | Toybox | 45 | Playing with its toys counts as play. |
-| TV | 65 | Cartoons count as play. Only with the lights on. |
+| TV | 65 | An old film to watch, in 9 parts (see **The TV and the screening room**): counts as play, only while the lights are on. |
 | Piano | 70 | Music to play: counts as play. |
 | Arcade | 70 | Retro games count as play. Only with the lights on. |
 | Guitar | 60 | Strumming counts as play. |
@@ -290,6 +290,17 @@ Now and then, as your critter wanders past a piece of decor, it uses it and you 
 | Spinning top (yard toy) | 30 | It spins and spins, then wobbles over. |
 | Balloon (yard toy) | 30 | Tied to the fence, it bobs in the breeze. |
 | Jack-in-the-box (yard toy) | 35 | Pop! |
+
+## The TV and the screening room
+
+The TV plays an old black-and-white film, *Steamboat Willie* (1928), in nine parts of about 45 seconds each. A part
+counts once it has played right through while you watched it (the TV plays while your critter is awake and the lights
+are on) **and** the TV stayed out through a nightfall. Then take the TV down and put it back (from the bag) to move on
+to the next part: at most one part a day. A message tells you when a part counts.
+
+When the ninth part counts, a gold ticket stub appears in the TV's corner: press **R** by the TV to go to the
+**screening room**, where the whole film plays big. **B** leaves, **LEFT/RIGHT** skip 10 seconds, and it remembers
+where you stopped. Time stands still while you watch. A new egg starts the film over.
 
 ## Minigames
 

@@ -223,16 +223,16 @@ def RADIO(c):
 
 @item('TV', {'case': ramp((140, 104, 76)), 'bezel': ramp((80, 84, 110)), 'knob': ramp((240, 196, 90)), 'metal': ramp((190, 196, 210))})
 def TV(c):
-    line(c, 214, 93, 206, 85, (190, 196, 210)); line(c, 218, 93, 226, 85, (190, 196, 210))
-    c.px(206, 84, (255, 255, 255)); c.px(226, 84, (255, 255, 255))
-    c.ellipse(216, 94, 4, 1.8, 'metal')
-    bevel(c, 197, 94, 38, 28, 'case', 2, r=3)
-    bevel(c, 199, 96, 28, 21, 'bezel', 3, r=2)
-    rect(c, 200, 97, 26, 19, 'bezel', 4)
-    c.ellipse(230.5, 101, 2.4, 2.4, 'knob'); c.ellipse(230.5, 108, 2.4, 2.4, 'metal')
-    for y in range(113, 119, 2): hline(c, 229, 233, y, mix((140, 104, 76), OUTLINE, 0.5))
-    grain(c, 197, 94, 38, 28, 'case', 3, 0.06)
-    rect(c, 203, 122, 6, 4, 'case', 4); rect(c, 223, 122, 6, 4, 'case', 4)
+    # v8.3l: bigger, for the film (its screen x 166-197, y 72-95: 32x24), standing under the painting on short legs
+    line(c, 184, 67, 176, 60, (190, 196, 210)); line(c, 186, 67, 194, 60, (190, 196, 210))
+    c.px(176, 59, (255, 255, 255)); c.px(194, 59, (255, 255, 255)); c.ellipse(185, 67, 4, 1.6, 'metal')
+    bevel(c, 160, 68, 49, 34, 'case', 2, r=3)
+    bevel(c, 163, 70, 38, 29, 'bezel', 3, r=2)
+    rect(c, 165, 71, 34, 26, 'bezel', 4)
+    c.ellipse(204.5, 76, 2.2, 2.2, 'knob'); c.ellipse(204.5, 83, 2.2, 2.2, 'metal')
+    for y in range(88, 98, 2): hline(c, 202, 207, y, mix((140, 104, 76), OUTLINE, 0.5))
+    grain(c, 160, 68, 49, 34, 'case', 3, 0.06)
+    for x in (164, 203): rect(c, x, 102, 3, 4, 'case', 4)
 
 @item('ARCADE', {'cab': ramp((80, 90, 210)), 'side': ramp((120, 150, 240)), 'mq': ramp((250, 200, 80)), 'pan': ramp((70, 76, 110)), 'btn': ramp((236, 80, 100))})
 def ARCADE(c):
@@ -540,7 +540,6 @@ PCX = 196 + PIC_DX                                    # the centre of the spot u
 NCX = 222                                             # the centre of the right-hand corner
 PLACE = {
     'BEANBAG':   (0.75, 45, 108, None, None),
-    'TV':        (0.75, PCX, 96, cabinet(PCX-16, 33, 96, 106), None),
     'RADIO':     (0.75, PCX, 93, side_table(PCX-13, 27, 93, 106), None),
     'ARCADE':    (0.75, PCX, 106, None, None),
     'PIANO':     (0.75, PCX, 106, None, None),

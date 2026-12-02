@@ -24,6 +24,8 @@ SECTIONS {
   .rodata : { *(EXCLUDE_FILE(orig_render.o) .rodata EXCLUDE_FILE(orig_render.o) .rodata.*) }
   /* the lifted game_render (64 KB) */
   .port2 ALIGN(4) : { orig_render.o(.text .text.* .rodata .rodata.*) }
+  /* v8.3l: the film (film.s, about 4 MB) */
+  .film ALIGN(4) : { film.o(.film) }
   .data : { *(.data .data.*) }
   .bss : { *(.bss .bss.* COMMON) }
   /DISCARD/ : { *(.ARM.exidx*) *(.ARM.attributes) *(.comment) }
