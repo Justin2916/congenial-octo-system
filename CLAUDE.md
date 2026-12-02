@@ -46,7 +46,7 @@ in the extension uses the RAM just after it, but check the size if you add a lot
 The test emulator: `./emu` (built by `build.sh`). Usage: `emu rom.gba script [sram]`. It writes SRAM back
 to the save file, so always copy a save first (the tests do this).
 
-`python3 tests/run_tests.py <sections...>`. There are 247 checks (as of v8.3m).
+`python3 tests/run_tests.py <sections...>`. There are 252 checks (as of v8.3p).
 Run them in batches, each taking up to about 10 minutes:
 
 1. `fidelity film`: since v8.3, the care pace (seconds per hunger and happy heart); the old v7 clock match is retired
@@ -472,6 +472,15 @@ Other details:
   moonlight along the hill's rim and a warm pool of light from the house's window. The screening room
   (`gen/cinema.py`): soft folds in the curtains, lit seat tops with dark gaps, the screen's light on the floor. The
   ticket stub sits on the TV's top right corner (`ticket_stub`: x 200+S1DX).
+- **v8.3p: the practice Bliplet** (like the Tamagotchi's first baby): `practice()` (called from `sim_tick` at stage 1)
+  fires five events by its age in ticks (`PRAC_T` {3,45,90,150,195}: hearts down to 1, a poop, sick, a 40-tick nap by
+  day with `G.nap_t`, which the morning check skips, and a cuddle call), each within 30 ticks of its time (so a reload
+  later doesn't repeat it; `G.prac` bits). Hints (`PRAC_MSG`, 6 s) show once ever (`Ext2.spare[0]` bits 0-5, as
+  `X2_HINTS`). Nothing counts at stage 1: `mistake()` returns, `care_sample` skips it, no health loss, weight fixed at 5
+  (`weight_floor`). When it grows into the child (`track_stage`, 1 -> 2) the child starts fresh: hearts 3, no
+  sickness, mess, call or care mistakes, health 100, need timers cleared. **An ignored cuddle call** (`PET[P_CALL]`)
+  is no longer a care mistake: it just goes away after 60 ticks.
+- **Pinned for later (owner, Dec 2 2026):** grown-up forms with their own bedtimes (8-10 PM) and wake times (6-8 AM).
 - **New good-side secret rules** (grown-up only, counted while `grown_now()`, reset by `secret_counts_reset()` when its
   grown-up days start): Sunpuff = an Oakhart in the yard with `PET_CLOCK` < 150 on 3 days (`Dex.yard`, the day marker
   in `Life.pad`; "BASKS IN THE MORNING SUN!"); Glimmer = a Dunerose with 8 fireflies in the lantern in one night

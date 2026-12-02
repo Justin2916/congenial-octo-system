@@ -41,7 +41,7 @@ The eight icons sit along the top and bottom of the screen. Move between them wi
 | MEDS | Cure it when it is sick. Sometimes it needs a second dose. Medicine when it isn't sick only makes it pull a yuck face. |
 | CLEAN | Wash away the mess, in the room or in the yard (each keeps its own). A mess soon makes it sick, though a mess out in the yard can't while it sleeps. |
 | STATUS | Open its status card (see below). |
-| PET | Answer it when it calls you: it feels loved, and happy +1. Petting it the rest of the time just makes it purr. |
+| PET | Answer it when it calls you: it feels loved, and happy +1. Petting it the rest of the time just makes it purr. A call you miss just goes away (it isn't a care mistake). |
 | ! | Lights up when it needs something, and it cries. Answer it soon. |
 
 ## The status card
@@ -87,6 +87,7 @@ Your critter grows while it is awake.
 | Teen | **Bloomle** or **Thornle** | Two mornings (about 15–20 minutes) |
 | Grown-up | One of seven forms | About 8 years (about 1½ hours) |
 
+- **The Bliplet is practice:** during its few minutes it asks for each kind of care once: it gets hungry, poops, feels poorly, takes a little nap and calls for a cuddle. The first time, a hint says what to do. Nothing it does counts: no care is missed, its weight stays put, and the Sproutle starts fresh however the practice went.
 - **The teen:** a Sproutle cared for well (a care score of 70% or more) becomes a **Bloomle**. One that had a harder time becomes a **Thornle**.
 - **The grown-up:** a Bloomle grows into whatever it got most of, and a Thornle into whatever it missed most:
 

@@ -808,7 +808,7 @@ typedef struct {
   u8 bag_list[IT_COUNT];            // v8.3j: the bag's rows (it was sized by IT_COUNT where bag_old is)
   u16 film_i, film_dec, cin_i, cin_dec;   // v8.3l: the TV's frame and the one decoded into its buffer; the screening room's
   u16 film_lastclk; u8 film_prev, film_tick, cin_tick, cin_hint, cin_cv, film_pad;   // (cin_cv: the critter's art, for its silhouette)
-  u8 jtab_mem, jpad3[3];            // v8.3m: the journal's last tab in the game (+1; 0 = never opened: the field guide)
+  u8 jtab_mem, prac, nap_t, jpad3;   // v8.3p: prac = the practice Bliplet's events done (bits), nap_t = its nap's ticks left            // v8.3m: the journal's last tab in the game (+1; 0 = never opened: the field guide)
 #define GCLEAN_END 72                 // (frames the wave lasts)
 } State;
 
@@ -2492,7 +2492,10 @@ static void track_stage(void){
   if(st>=3 && st<=7 && prev>=3 && prev<=7 && G.dex.phase==PH_TEEN && G.dex.adult) grown_up_done();
   if(st>=3 && st<=7 && prev==2 && G.dex.phase==PH_GROW){   // the original grew it up: it becomes a teen first
     G.dex.phase=PH_TEEN; G.dex.side=(u8)care_side(); G.dex.teen_day=(u8)G.ext.day; dex_save(); }
-  if(st==1 && prev==0){ G.want_name=1; G.life.hatch_day=G.ext.day; memset(&G.care.adult,0,sizeof(CareWin)); G.life.warned=0; life_save(); }
+  if(st==2 && prev==1){   // v8.3p: the practice is over: the child starts the same however its Bliplet was treated
+    PET[P_HUNGER]=3; PET[P_HAPPY]=3; PET[P_SICK]=0; PET[P_POOP]=0; PET[P_ASLEEP]=0; PET[P_CALL]=0; PET[0x0F]=0; PET[0x10]=0;   // (care mistakes)
+    for(int o=0x36;o<=0x3C;o+=2) *(volatile u16*)(PET+o)=0; *(volatile u16*)(PET+0x16)=100; G.nap_t=0; }   // (its need timers; health)
+  if(st==1 && prev==0){ G.prac=0; G.nap_t=0; G.want_name=1; G.life.hatch_day=G.ext.day; memset(&G.care.adult,0,sizeof(CareWin)); G.life.warned=0; life_save(); }
   if(st>=3 && st<=7 && (prev<3 || prev==8)){ G.ext.adult_day=G.ext.day; G.ext.stars=0; G.ext.yard_mins=0; G.ext.special=0; secret_counts_reset();
     memset(&G.care.adult,0,sizeof(CareWin)); G.life.warned=0; life_save(); }
   if(st>=1 && st<=7) G.cry_delay=120;
@@ -2570,7 +2573,8 @@ static u32 xs_back(u32 y){   // the step before y (xorshift is reversible)
   x=y; for(int i=0;i<2;i++) x=y^(x>>17); y=x;
   x=y; for(int i=0;i<3;i++) x=y^(x<<13); return x;
 }
-static void mistake(void){ if(PET[P_MISTAKES]<250) PET[P_MISTAKES]++; if(PET[P_MISTAKES2]<250) PET[P_MISTAKES2]++; }
+static void mistake(void){ if(PET[P_STAGE]==1) return;   // v8.3p: the Bliplet is practice: nothing counts
+  if(PET[P_MISTAKES]<250) PET[P_MISTAKES]++; if(PET[P_MISTAKES2]<250) PET[P_MISTAKES2]++; }
 static void sim_msg(const char *s){ if(G.mode==M_MINI) return; int i=0;   // (v8.3d: none over a game)
   while(s[i] && i<37){ MSG_BUF[i]=s[i]; i++; } MSG_BUF[i]=0; MSG_TIMER=101; }
 static void sim_save(void){   // the critter record only, like the original (the extension's own data saves when it changes)
@@ -2593,6 +2597,29 @@ static void sim_grow(u8 st){
     }
   }
 }
+// v8.3p: the practice Bliplet. During its 4 minutes it asks for each kind of care once, on a schedule (an event fires
+// within 30 ticks of its time, so reloading later doesn't repeat it), and nothing it does counts (mistake, care_sample,
+// health and weight all skip stage 1). Each hint shows the first time ever (Ext2.spare[0] bits); later critters
+// practise quietly.
+#define X2_HINTS (G.ext2.spare[0])
+static const u16 PRAC_T[5]={3,45,90,150,195};
+static const char *const PRAC_MSG[6]={"IT'S HUNGRY! FEED IT A MEAL.","OOPS! USE CLEAN TO TIDY UP.","IT FEELS POORLY. TRY MEDS.",
+  "NAP TIME! TURN THE LIGHTS OFF.","IT WANTS A CUDDLE! PET IT.","IT'S AWAKE! LIGHTS BACK ON."};
+static void prac_hint(int k){ if(X2_HINTS&(1<<k)) return; X2_HINTS|=(u8)(1<<k); save_all(); sim_msg(PRAC_MSG[k]); MSG_TIMER=360; }   // (6 s)
+static void practice(u32 t,int day){
+  if(G.nap_t){ if(--G.nap_t==0){ PET[P_ASLEEP]=0; G.last_asleep=0; sfx(1,SEQ_HAPPY); prac_hint(5); } return; }
+  if(SCENE!=1 || G.mode!=M_NONE || PET[P_ASLEEP]) return;
+  for(int k=0;k<5;k++){
+    if(G.prac&(1<<k) || t<PRAC_T[k]) continue;
+    G.prac|=(u8)(1<<k);
+    if(t>PRAC_T[k]+30u) continue;                            // (long past: a reload)
+    if(k==0){ if(PET[P_HUNGER]>1) PET[P_HUNGER]=1; if(PET[P_HAPPY]>1) PET[P_HAPPY]=1; }
+    else if(k==1){ if(!MESS_HERE) MESS_HERE=1; }
+    else if(k==2){ if(!PET[P_SICK]){ PET[P_SICK]=1; P16(0x3C)=0; } }
+    else if(k==3){ if(!day) continue; PET[P_ASLEEP]=1; P16(0x3E)=0; G.nap_t=40; }   // (at night its real bedtime teaches this)
+    else { PET[P_CALL]=1; P16(0x34)=0; P16(0x30)=0; }
+    sfx(0,SEQ_ALERT); P16(0x46)=0; prac_hint(k); return; }
+}
 static void sim_tick(void){
   u8 st=PET[P_STAGE];
   if(st==8) return;
@@ -2612,11 +2639,13 @@ static void sim_tick(void){
   int ri=rate_index(st), pbase= st==1? 120 : 165;
   int day=P32(0x24)<480, sleeping, awake;
   u8 asleep=PET[P_ASLEEP];
+  if(st==1) practice(P32(0x20),day);   // v8.3p
+  asleep=PET[P_ASLEEP];
   if(!asleep && !day && G.mode!=M_MINI){                       // bedtime (v8.3d: after a minigame round, not during it)
     P16(0x3E)=0; PET[P_ASLEEP]=1; if(PET[P_CALL]) PET[P_CALL]=0;
     sim_msg("GETTING SLEEPY... LIGHTS OFF?"); sfx(0,SEQ_ALERT); P16(0x46)=0;
     asleep=1;
-  } else if(asleep && day){                                   // morning
+  } else if(asleep && day && !G.nap_t){                       // morning (not the practice nap)
     P16(0x0C)=0; if(P16(0x18)<999) P16(0x18)++;
     sim_msg("GOOD MORNING!"); sfx(1,SEQ_HAPPY);
     asleep=0;
@@ -2633,7 +2662,7 @@ static void sim_tick(void){
     { u16 v=++P16(0x28); if(v>=HUNGER_RATE[ri]){ P16(0x28)=0; if(PET[P_HUNGER] && --PET[P_HUNGER]==0){ sfx(0,SEQ_ALERT); P16(0x46)=0; } } }
     { u16 v=++P16(0x2A); if(v>=HAPPY_RATE[ri]){ P16(0x2A)=0; if(PET[P_HAPPY] && --PET[P_HAPPY]==0){ sfx(0,SEQ_ALERT); P16(0x46)=0; } } }
     { u16 v=++P16(0x2C); if(v>=P16(0x2E)){ P16(0x2C)=0; u32 r=orng(); P16(0x2E)=(u16)((((r>>16)*105u)>>16)+pbase); if(MESS_HERE<=3) MESS_HERE++; } }
-    if(PET[P_CALL]){ u16 v=++P16(0x34); if(v>=60){ PET[P_CALL]=0; mistake(); } }
+    if(PET[P_CALL]){ u16 v=++P16(0x34); if(v>=60) PET[P_CALL]=0; }   // v8.3p: an ignored cuddle call is no longer a care mistake
     else { u16 v=++P16(0x30);
       if(v>=P16(0x32)){ P16(0x30)=0; P16(0x34)=0; PET[P_CALL]=1; u32 r=orng(); P16(0x32)=(u16)((((r>>16)*225u)>>16)+225); sfx(0,SEQ_ALERT); P16(0x46)=0; } }
   }
@@ -2656,6 +2685,7 @@ static void sim_tick(void){
   if(P16(0x40)) P16(0x40)--;   // PET's cooldown: the original's game_update sets 90 (one-second ticks)
   u16 ht=++P16(0x44);
   int sv_starve= starve>45, dmg= (sick && P16(0x3C)>45)? (sv_starve? 2 : 1) : (sv_starve? 1 : 0), healed=0;
+  if(st==1) dmg=0;   // v8.3p: the practice Bliplet never loses health
   if(dmg){ dmg*=2; if(ht>=9){ P16(0x44)=0; u16 h=P16(0x16); P16(0x16)=(u16)(h>dmg? h-dmg : 0); } }   // (v8.3: 2x the loss every 9 ticks = the old pace)
   else if(ht>=6){ P16(0x44)=0; if(P16(0x16)<=99) P16(0x16)++; healed=1; }
   // v8.1: health stays hidden, but once it falls below a third the critter says so (once, until it is well again)
@@ -2696,13 +2726,14 @@ static int overfed(void){ u8 st=PET[P_STAGE]; return st<=7 && PET[P_WEIGHT]>=MIN
 // v8.3: each stage's lightest weight, in pounds: baby 5, child 10, teen 20, grown-up and secret forms 30. The weight
 // is kept at least this (growing up, salad, Hop Hop, old saves); the overweight line above is unchanged.
 static int min_weight(void){ u8 st=PET[P_STAGE]; return st<=1? 5 : st==2? 10 : G.dex.phase==PH_TEEN? 20 : 30; }
-static void weight_floor(void){ u8 st=PET[P_STAGE]; if(st>=1 && st<=7){ int lo=min_weight(); if(PET[P_WEIGHT]<lo) PET[P_WEIGHT]=(u8)lo; } }
+static void weight_floor(void){ u8 st=PET[P_STAGE]; if(st==1){ PET[P_WEIGHT]=5; return; }   // (v8.3p: the practice Bliplet's weight never changes)
+  if(st>=1 && st<=7){ int lo=min_weight(); if(PET[P_WEIGHT]<lo) PET[P_WEIGHT]=(u8)lo; } }
 static CareWin *care_win(void){ return (G.dex.phase==PH_GROW || G.dex.phase==PH_TEEN)? &G.care.grow : &G.care.adult; }
 static void cw_add(u16 *v,int k){ u32 t=*v+(u32)k; *v=(u16)(t>60000? 60000 : t); }
 static void care_play(int pts){ u8 st=PET[P_STAGE]; if(st>=1 && st<=7){ cw_add(&care_win()->play,pts); } }
 static int garden_points(void){ return has_item(IT_PLANT,0,4) + (has_item(IT_FLOWERS,4,6) || has_item(IT_GARDEN,4,6)); }
 static void care_sample(void){
-  u8 st=PET[P_STAGE]; if(st<1 || st>7 || SCENE<1 || SCENE>5) return;
+  u8 st=PET[P_STAGE]; if(st<2 || st>7 || SCENE<1 || SCENE>5) return;   // (v8.3p: not the practice Bliplet)
   if(++G.care_timer < fastdiv(900)) return;
   G.care_timer=0;
   int ofed=overfed(), night_light=PET[P_ASLEEP] && !PET[P_LIGHTS], miss[N_NEEDS];
