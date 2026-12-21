@@ -480,6 +480,9 @@ Other details:
   (`weight_floor`). When it grows into the child (`track_stage`, 1 -> 2) the child starts fresh: hearts 3, no
   sickness, mess, call or care mistakes, health 100, need timers cleared. **An ignored cuddle call** (`PET[P_CALL]`)
   is no longer a care mistake: it just goes away after 60 ticks.
+- **v8.3q:** the ceiling spot 8 px left (`SPOT_DX` -8 for the mobile, lantern, disco ball, plane, string lights and
+  chimes; ext.c `S3DX` for their moving bits) and the wall spot 12 px left in all (was 8; `SWDX` -12), so the lantern
+  (now x 83-103) clears the wall pieces (from x 105) and the bookshelf (to x 150) clears the painting's frame (x 152).
 - **Pinned for later (owner, Dec 2 2026):** grown-up forms with their own bedtimes (8-10 PM) and wake times (6-8 AM).
 - **New good-side secret rules** (grown-up only, counted while `grown_now()`, reset by `secret_counts_reset()` when its
   grown-up days start): Sunpuff = an Oakhart in the yard with `PET_CLOCK` < 150 on 3 days (`Dex.yard`, the day marker

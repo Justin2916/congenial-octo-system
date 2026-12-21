@@ -569,7 +569,8 @@ def _copy(c, c2, sx, sy, X, Y, pid_add=0):
 # v8.3n: the spot under the picture (and the picture) 16 px further left, the wall spot 8 px, the corner 4 px, so the
 # corner pieces don't crowd the TV's spot or hug the corner (ext.c's S1DX/SWDX/SCDX must match; bgfx.py moves the frame)
 SPOT_DX = {**{n: -16 for n in ('RADIO', 'TV', 'PIANO', 'ARCADE', 'FIREPLACE', 'RECORD', 'DOLLHOUSE')},
-           **{n: -8 for n in ('CLOCK', 'BOOKSHELF', 'PORTRAIT', 'MIRROR', 'GUITAR', 'STARCHART', 'DREAM')},
+           **{n: -12 for n in ('CLOCK', 'BOOKSHELF', 'PORTRAIT', 'MIRROR', 'GUITAR', 'STARCHART', 'DREAM')},   # (v8.3q: was -8)
+           **{n: -8 for n in ('MOBILE', 'LANTERN', 'DISCO', 'PLANE', 'LIGHTS', 'CHIMES')},   # v8.3q: the ceiling, clear of the wall spot
            **{n: -4 for n in ('FISHBOWL', 'PLANT0', 'PLANT1', 'PLANT2', 'TERRARIUM', 'SAKURA')}}
 def placed_canvas(name):
     c, ramps = _placed_canvas(name); dx = SPOT_DX.get(name, 0)

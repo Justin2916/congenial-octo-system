@@ -1958,7 +1958,8 @@ static void film_tv_range(int *a,int *b){
   int p=G.ext2.film_part; if(p>FILM_PARTS-1) p=FILM_PARTS-1; *a=FILM_PART[p]; *b=FILM_PART[p+1];
 }
 #define S1DX (-16)   // v8.3n: how far the spot under the picture moved left (gen/decor.py SPOT_DX), the wall spot, the corner
-#define SWDX (-8)
+#define SWDX (-12)  // (v8.3q: was -8)
+#define S3DX (-8)   // v8.3q: the ceiling spot
 #define SCDX (-4)
 #define MOUSE_X 199  // the mouse hole (gen/bgfx.py MH_X)
 static void film_tv_draw(void){     // called while drawing the room's animations (the TV case of draw_decor)
@@ -2212,7 +2213,7 @@ static void draw_decor(int anim){
           for(int y=36;y<49;y+=3) fill(95,y,13,1,C_SLATE); for(int x=96;x<107;x+=3) fill(x,35,1,14,C_SLATE); break; }
         int ph=(int)(G.sky_t>>3)&3;
         static const s8 FX6[6][2]={{-4,-4},{2,-5},{4,0},{-1,3},{-5,1},{3,4}};
-        for(int i=0;i<6;i++) if(((i+ph)&3)==0) pset(101+FX6[i][0],42+FX6[i][1],C_WHITE);
+        for(int i=0;i<6;i++) if(((i+ph)&3)==0) pset(101+S3DX+FX6[i][0],42+FX6[i][1],C_WHITE);
         if(!PET[P_LIGHTS]){
           static const u8 DC[4]={C_PINK,C_SKY,C_GOLD,C_MINT};
           for(int i=0;i<6;i++){ int x=(int)((i*41 + (G.sky_t>>1))%240u), y=34+((i*13)%44);
@@ -2222,8 +2223,8 @@ static void draw_decor(int anim){
       case IT_PLANE: {
         if(!anim){ fill(101,28,1,4,C_OUTLINE); break; }
         static const s8 PX[16]={0,4,8,11,12,11,8,4,0,-4,-8,-11,-12,-11,-8,-4};
-        int ph=(int)(G.sky_t>>3)&15, px=101+PX[ph], dir= (ph<4||ph>=12)? 1 : -1, py=48+((ph&4)? 1 : 0);
-        { int acc=0, x=101, ad= px>101? px-101 : 101-px, st= px>101? 1 : -1, L=py-2-32;
+        int ph=(int)(G.sky_t>>3)&15, px=101+S3DX+PX[ph], dir= (ph<4||ph>=12)? 1 : -1, py=48+((ph&4)? 1 : 0);
+        { int acc=0, x=101+S3DX, ad= px>x? px-x : x-px, st= px>x? 1 : -1, L=py-2-32;
           for(int k=0;k<L;k++){ pset(x,32+k,C_OUTLINE); acc+=ad; while(acc>=L && L){ acc-=L; x+=st; } } }
         fill(px-7,py,14,4,C_OUTLINE); fill(px-6,py+1,12,2,C_RED2); fill(px-2,py+1,4,1,C_WHITE);
         if(dir>0){ fill(px-7,py-3,3,3,C_OUTLINE); fill(px-6,py-2,1,2,C_RED2); fill(px+7,py-1+((G.sky_t>>1)&1)*4,1,2,C_GRAY); pset(px+4,py+1,C_SKY); }
@@ -2294,11 +2295,11 @@ static void draw_decor(int anim){
       case IT_LIGHTS: {                                  // a wave of light runs along the string, bulb by bulb
         static const u8 LX[6]={88,94,100,106,112,118}, LY[6]={33,35,34,31,33,35};
         int w=(int)(G.sky_t>>3)%6;
-        for(int i=0;i<6;i++){ int d=(i-w+6)%6; int x=LX[i], y=LY[i];
+        for(int i=0;i<6;i++){ int d=(i-w+6)%6; int x=LX[i]+S3DX, y=LY[i];
           if(d==0){ pset(x,y-1,C_WHITE); pset(x,y,C_WHITE); pset(x-2,y,C_PALEYEL); pset(x+2,y,C_PALEYEL); pset(x,y+3,C_PALEYEL); }
           else if(d==1) pset(x,y,C_PALEYEL); }
         break; }
-      case IT_CHIMES: { int k=(int)(G.sky_t>>2)%24; if(k<16) pset(101,41+k,C_WHITE); break; }   // a glint runs down a tube
+      case IT_CHIMES: { int k=(int)(G.sky_t>>2)%24; if(k<16) pset(101+S3DX,41+k,C_WHITE); break; }   // a glint runs down a tube
       case IT_TERRARIUM: { int k=(int)(G.sky_t>>3)%14; pset(231+SCDX,77+k,C_WHITE); break; }       // a drop slides down the glass
       case IT_SAKURA: {                                  // petals drift down
         for(int i=0;i<2;i++){ int t=(int)((G.sky_t+i*70)%140u); int x=210+SCDX+i*14+SINE16[(t>>3)&15]/3, y=64+t/5;
